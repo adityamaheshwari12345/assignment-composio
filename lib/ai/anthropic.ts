@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import type { z } from "zod";
+import { z } from "zod";
 import {
   ResearchConfigError,
   ResearchProviderError,
@@ -155,6 +155,10 @@ export class AnthropicResearchProvider implements ResearchProvider {
         })
         .finalMessage();
     } catch (e) {
+      // Schema too large/complex for constrained decoding → validated JSON mode instead.
+      if (e instanceof Anthropic.BadRequestError && /grammar is too large|union types|schema/i.test(e.message)) {
+        return this.extractJson(args);
+      }
       mapError(e);
     }
     if (msg.stop_reason === "refusal") throw new ResearchProviderError("The model declined to produce structured output.", false);
@@ -164,6 +168,56 @@ export class AnthropicResearchProvider implements ResearchProvider {
     if (!parsed) throw new ResearchProviderError("The model returned output that did not match the schema.", true);
     return { data: parsed, usage: { inputTokens: msg.usage.input_tokens, outputTokens: msg.usage.output_tokens } };
   }
+
+  /** Plain-JSON extraction validated with Zod, with one repair round. Used only when constrained decoding is rejected. */
+  private async extractJson<S extends z.ZodType>(args: { system: string; prompt: string; schema: S; maxTokens?: number }): Promise<{
+    data: z.infer<S>;
+    usage: { inputTokens: number; outputTokens: number };
+  }> {
+    const jsonSchema = JSON.stringify(z.toJSONSchema(args.schema));
+    const messages: Anthropic.Beta.BetaMessageParam[] = [
+      { role: "user", content: `${args.prompt}\n\nRespond with ONLY a JSON object (no prose, no code fences) that validates against this JSON Schema:\n${jsonSchema}` },
+    ];
+    const usage = { inputTokens: 0, outputTokens: 0 };
+    let lastProblem = "";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let msg: Anthropic.Beta.BetaMessage;
+      try {
+        msg = await this.client.beta.messages
+          .stream({
+            model: MODEL,
+            max_tokens: args.maxTokens ?? 32_000,
+            betas: ["server-side-fallback-2026-07-01"],
+            fallbacks: "default",
+            thinking: { type: "adaptive" },
+            output_config: { effort: "medium" },
+            system: args.system,
+            messages,
+          })
+          .finalMessage();
+      } catch (e) {
+        mapError(e);
+      }
+      usage.inputTokens += msg.usage.input_tokens;
+      usage.outputTokens += msg.usage.output_tokens;
+      if (msg.stop_reason === "refusal") throw new ResearchProviderError("The model declined to produce structured output.", false);
+      if (msg.stop_reason === "max_tokens") throw new ResearchProviderError("JSON output was truncated (max_tokens). Retry; the run resumes from this stage.", true);
+      const text = msg.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
+      const body = text.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+      let problem: string;
+      try {
+        const result = args.schema.safeParse(JSON.parse(body));
+        if (result.success) return { data: result.data as z.infer<S>, usage };
+        problem = result.error.issues.slice(0, 25).map((i) => `${i.path.join(".")}: ${i.message}`).join("\n");
+      } catch (e) {
+        problem = `Invalid JSON: ${(e as Error).message}`;
+      }
+      lastProblem = problem;
+      messages.push({ role: "assistant", content: msg.content }, { role: "user", content: `That output failed validation:\n${problem}\nReturn the corrected complete JSON object only.` });
+    }
+    throw new ResearchProviderError(`The model returned malformed output that did not match the schema after a repair attempt (JSON fallback mode). Last problems: ${lastProblem.slice(0, 600)}`, true);
+  }
+
 }
 
 export function getResearchProvider(): ResearchProvider {

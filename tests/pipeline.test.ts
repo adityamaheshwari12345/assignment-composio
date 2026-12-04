@@ -52,7 +52,17 @@ function fakeProvider(opts: { discovery: Partial<z.infer<typeof DiscoverySchema>
       draft.setupSteps[0].sourceIds = ["S99"];
       draft.setupSteps[0].evidenceStatus = "documented";
       draft.generatedBy = "manual_research"; // pipeline must override
-      return { data: draft as z.infer<S>, usage: { inputTokens: 1, outputTokens: 1 } };
+      // Return the model-facing wire format ("" instead of null for pipeline-normalised fields).
+      const { investigationResults: _omit, ...rest } = draft;
+      void _omit;
+      const wire = {
+        ...rest,
+        app: { ...draft.app, website: draft.app.website ?? "", developerPortal: draft.app.developerPortal ?? "" },
+        prerequisites: draft.prerequisites.map((p) => ({ ...p, condition: p.condition ?? "" })),
+        setupSteps: draft.setupSteps.map((st) => ({ ...st, agentActionNote: st.agentActionNote ?? "" })),
+        oauthConfiguration: { ...draft.oauthConfiguration, scopes: draft.oauthConfiguration.scopes.map((sc) => ({ ...sc, approvalImpact: sc.approvalImpact ?? "" })) },
+      };
+      return { data: wire as z.infer<S>, usage: { inputTokens: 1, outputTokens: 1 } };
     },
   };
   return () => p;

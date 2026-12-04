@@ -65,7 +65,7 @@ export function SetupChecklist({ steps, storageKey }: { steps: SetupStep[]; stor
                   className="mt-1 size-4 shrink-0 accent-[var(--primary)]"
                   aria-label={`Mark step ${i + 1} complete`}
                 />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
                     <h3 className={cn("font-medium", checked && "text-muted-foreground line-through")}>{s.title}</h3>

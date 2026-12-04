@@ -8,7 +8,8 @@ export function formatRange(e: Range | null | undefined): string {
   if (min === null && max === null) return "Unknown";
   const unit = (n: number | null) => (n === 1 ? e.unit.replace(/s$/, "") : e.unit);
   if (min !== null && max !== null) return min === max ? `${min} ${unit(min)}` : `${min}–${max} ${e.unit}`;
-  if (min !== null) return `${min}+ ${e.unit}`;
+  if (min === 0) return "Unknown"; // "0+ days" carries no information
+  if (min !== null) return `${min}+ ${unit(min)} (upper bound unknown)`;
   return `up to ${max} ${unit(max)}`;
 }
 

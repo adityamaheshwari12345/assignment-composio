@@ -23,7 +23,7 @@ const check = (name: string, ok: boolean, detail = "") => {
   check("search seeded app opens its guide", page.url().includes("/guides/gmail"), page.url());
 
   // 2. Guide renders key sections; difficulty and separate timelines visible above the fold
-  await page.waitForSelector("text=Time to first test connection");
+  await page.getByText("Time to first test connection", { exact: true }).first().waitFor({ state: "visible" });
   for (const t of ["Active setup effort", "External approval wait", "Time to production", "Why it's very hard"]) {
     check(`guide shows "${t}"`, await page.getByText(t, { exact: false }).first().isVisible());
   }
@@ -78,15 +78,24 @@ const check = (name: string, ok: boolean, detail = "") => {
   const cards = await page.locator('a[href^="/guides/"]').allInnerTexts();
   check("difficulty filter (Hard) shows Slack only", cards.length === 1 && cards[0].includes("Slack"), cards.map((c) => c.split("\n")[0]).join(","));
 
-  // 10. Unfamiliar app without API key → clear error, no fake guide
+  // 10. A previously researched app is served from its persisted guide — no new (paid) research run.
+  //     If no AI-generated guide exists yet, the environment decides: live research starts, or an explicit
+  //     credential error is shown when ANTHROPIC_API_KEY is missing (never a fake guide).
+  const hasAsana = (await fetch(BASE + "/api/guides/asana")).status === 200;
   await page.goto(BASE + "/");
   await page.getByLabel("Application name or website").fill("Asana");
   await page.getByRole("button", { name: /Get guide/ }).click();
-  const alert = page.locator("p[role=alert]");
-  await alert.waitFor({ timeout: 10_000 }).catch(() => {});
-  const alertText = (await alert.innerText().catch(() => "")) || "";
-  const live = page.url().includes("/research/");
-  check("unfamiliar app: starts live research OR shows explicit credential error", live || /ANTHROPIC_API_KEY/.test(alertText), live ? page.url() : alertText);
+  if (hasAsana) {
+    await page.waitForURL(/\/guides\/asana/, { timeout: 15_000 }).catch(() => {});
+    check("researched app reuses its persisted guide (no new run)", /\/guides\/asana/.test(page.url()), page.url());
+  } else {
+    const alert = page.locator("p[role=alert]");
+    await alert.waitFor({ timeout: 10_000 }).catch(() => {});
+    const alertText = (await alert.innerText().catch(() => "")) || "";
+    const live = page.url().includes("/research/");
+    check("unfamiliar app: starts live research OR shows explicit credential error", live || /ANTHROPIC_API_KEY/.test(alertText), live ? page.url() : alertText);
+  }
+  await page.goto(BASE + "/");
 
   // 11. Unsafe URL rejected
   await page.getByLabel("Application name or website").fill("http://127.0.0.1/admin");

@@ -153,7 +153,7 @@ async function GuideContent(props: PageProps<"/guides/[slug]">) {
             ))}
             <div className="mt-4 rounded-lg border bg-card p-3 text-xs">
               <p className="font-medium">Next action</p>
-              <p className="mt-1 text-muted-foreground">{g.summary.nextAction}</p>
+              <p className="mt-1 text-muted-foreground [overflow-wrap:anywhere]">{g.summary.nextAction}</p>
             </div>
           </nav>
         </aside>
@@ -189,14 +189,14 @@ async function GuideContent(props: PageProps<"/guides/[slug]">) {
               </div>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Metric label="Active setup effort" est={g.summary.activeSetupEffort} icon={UserRound} />
               <Metric label="Time to first test connection" est={g.summary.timeToTestConnection} icon={CheckCircle2} highlight />
               <Metric label="External approval wait" est={g.summary.approvalWait} icon={Hourglass} />
               <Metric label="Time to production" est={g.summary.timeToProduction} icon={ArrowRight} />
             </div>
 
-            <div className="grid gap-3 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
               <div className="rounded-xl border bg-card p-4 lg:col-span-2">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-semibold">Why it&apos;s {c.difficultyLabel.toLowerCase()}</h3>
@@ -212,7 +212,7 @@ async function GuideContent(props: PageProps<"/guides/[slug]">) {
                     return (
                       <li key={d.key} className="text-sm">
                         <div className="flex items-center gap-2">
-                          <span className="w-56 shrink-0 text-xs text-muted-foreground">{d.label} <span className="opacity-60">({d.weight}%)</span></span>
+                          <span className="min-w-0 flex-1 text-xs text-muted-foreground sm:w-56 sm:flex-none">{d.label} <span className="opacity-60">({d.weight}%)</span></span>
                           <div className="flex gap-0.5" aria-label={`${score ?? "unknown"} of 5`}>
                             {[1, 2, 3, 4, 5].map((n) => (
                               <span key={n} className={cn("h-2 w-5 rounded-sm", score === null ? "bg-zinc-200 [background-image:repeating-linear-gradient(45deg,transparent,transparent_2px,rgba(0,0,0,.08)_2px,rgba(0,0,0,.08)_4px)]" : n <= score ? (score >= 4 ? "bg-red-500" : score >= 3 ? "bg-amber-500" : "bg-primary") : "bg-muted")} />
@@ -249,7 +249,7 @@ async function GuideContent(props: PageProps<"/guides/[slug]">) {
                 </div>
                 <div className="rounded-xl border border-primary/30 bg-primary/[0.04] p-4 text-sm lg:hidden">
                   <h3 className="font-semibold">Next action</h3>
-                  <p className="mt-1">{g.summary.nextAction}</p>
+                  <p className="mt-1 [overflow-wrap:anywhere]">{g.summary.nextAction}</p>
                 </div>
               </div>
             </div>
@@ -257,7 +257,7 @@ async function GuideContent(props: PageProps<"/guides/[slug]">) {
 
           {/* B. Recommended integration path */}
           <Section id="path" letter="B" title="Recommended integration path">
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="rounded-xl border bg-card p-4 text-sm">
                 <div className="flex items-center gap-2">
                   <h3 className="font-semibold">Composio managed OAuth</h3>
@@ -378,7 +378,7 @@ async function GuideContent(props: PageProps<"/guides/[slug]">) {
 
           {/* F. Approval */}
           <Section id="approval" letter="F" title="Approval & verification" intro="Provider verification, marketplace review and workspace-admin approval are different gates with different owners.">
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {g.approval.approvalTypes.map((a, i) => (
                 <div key={i} className="print-break rounded-xl border bg-card p-4 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
@@ -483,7 +483,7 @@ async function GuideContent(props: PageProps<"/guides/[slug]">) {
 
           {/* I. Blockers */}
           <Section id="blockers" letter="I" title="Blocker resolution centre">
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {g.blockers.map((b) => (
                 <div key={b.id} className="print-break rounded-xl border bg-card p-4 text-sm">
                   <div className="flex items-start gap-2">
@@ -514,7 +514,7 @@ async function GuideContent(props: PageProps<"/guides/[slug]">) {
             <h3 className="mb-2 text-sm font-semibold">Investigation log</h3>
             <ul className="mb-6 space-y-2">
               {g.investigationResults.map((r, i) => (
-                <li key={i} className="rounded-lg border bg-card p-3 text-sm">
+                <li key={i} className="rounded-lg border bg-card p-3 text-sm [overflow-wrap:anywhere]">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-medium", r.status === "success" ? "bg-emerald-50 text-emerald-800" : r.status === "blocked" ? "bg-red-50 text-red-800" : "bg-zinc-100 text-zinc-700")}>{r.status}</span>
                     <span className="font-medium">{r.action}</span>

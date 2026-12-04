@@ -30,6 +30,7 @@ To connect users' Gmail, Slack or Notion accounts, a developer usually has to re
 | ![Home](docs/screenshots/home.png) | ![Gmail guide](docs/screenshots/guides-gmail.png) |
 | ![Slack: conditional guidance](docs/screenshots/guides-slack-path.png) | ![Gmail: agent vs human](docs/screenshots/guides-gmail-handoffs.png) |
 | ![Directory](docs/screenshots/apps.png) | ![Mobile](docs/screenshots/mobile-guide.png) |
+| ![Live-generated Asana guide](docs/screenshots/guides-asana.png) | ![Live research run log](docs/screenshots/research-live-run.png) |
 
 Investigation screenshots of each provider's sign-in wall are in `docs/research/screenshots/`.
 
@@ -102,21 +103,23 @@ Short version below; details in [`docs/PRODUCT_DECISIONS.md`](docs/PRODUCT_DECIS
 See [`docs/validation-report.md`](docs/validation-report.md).
 - Official docs research for all four providers (63 cited sources in total).
 - Every registration entry point opened with real HTTP fetches and headless Chromium. All four consoles stop at a sign-in wall, which is logged and screenshotted. No app was registered and no approval obtained.
-- Lint: 0 problems. Typecheck: 0 errors. Unit + integration tests: 33/33. Production build: OK. End-to-end browser checks: all pass.
-- **Not yet tested:** a live research run against the real Anthropic API, because no API key was available in the build environment. The full state machine is tested with a scripted test-double provider.
+- **Live research against the real Anthropic API:** Asana by name (Moderate 42/100, 15 verified sources, ~11.5 min including retries after fixes), Linear by website URL (~4.5 min, published as partial because Linear documents no compliance requirements), and a Linear refresh that published v2 while v1 stayed valid. Each run used roughly 400k input / 52k output tokens.
+- The live runs found 7 bugs, all fixed and covered by tests: API schema limits for structured output, a probe false positive on a client-rendered page, duplicate event rendering, a misleading "0+ days" range and mobile overflow.
+- Lint: 0 problems. Typecheck: 0 errors. Unit + integration tests: 45/45. Production build: OK. End-to-end browser checks: all pass.
 
 ## What was learned
 - **GitHub isn't "easy" for multi-tenant agents.** It scored Moderate (33). There's no provider review, but customer org owners must approve OAuth apps or install GitHub Apps.
 - **Notion has no review gate**, but agents only see pages users explicitly share, and the "Any workspace" setting is irreversible.
 - **Slack's hard part is data access, not installation.** New non-Marketplace commercial apps get 1 request/min and 15 messages on history endpoints (since 2025-05-29), which pushes public AI agents toward the Marketplace (10+ installs, published review up to ~10 weeks).
 - **Gmail difficulty depends on the scopes.** Even `gmail.metadata` is restricted and requires an annual third-party security assessment. `gmail.send` is only sensitive.
-- **Our own automation made a mistake.** The first Playwright pass called Notion's dashboard "public" before the client-side app had rendered. Blank pages are now treated as failures, never successes.
+- **Our own automation made a mistake, twice.** The first Playwright pass called Notion's dashboard "public" before the client-side app had rendered, and the live HTTP probe did the same for Linear's console. Blank client-rendered pages are now reported as unknown, never as accessible.
+- **Linear is "Incomplete", and that is correct.** It publishes no compliance or security-review requirements for third-party apps, so the pipeline leaves that dimension unscored instead of guessing.
 
 ## Limitations
 - **Library size:** 4 hand-researched guides plus whatever is generated live. Not 100.
 - **Approval timelines:** only provider-published stage timelines are quoted (e.g. Google sensitive-scope review "up to 10 days", Slack Marketplace "up to 10 business days" + "up to 10 weeks"). End-to-end figures are labelled estimates. No provider approval was actually obtained.
 - **Login walls:** developer consoles require sign-in, so steps beyond them are documented, not tested.
-- **Research provider:** depends on the Anthropic API, web search availability and its index. Runs take minutes and are rate limited. Not yet exercised end to end in this environment (no key).
+- **Research provider:** depends on the Anthropic API, web search availability and its index. A run takes about 4–5 minutes and roughly 400k input tokens, and runs are rate limited. Only three live runs have been made so far (Asana, Linear twice).
 - **Hosting:** serverless functions can't run a browser, so production investigation uses HTTP probes. Stage duration is capped at 300 s.
 - **SSRF guard:** DNS is validated before fetch but not pinned (a theoretical rebinding window). Acceptable for probing public developer portals; documented in code.
 - **Not-found guide URLs** render a not-found page but return HTTP 200 (streaming sends the status before the lookup finishes). The JSON API returns a real 404.

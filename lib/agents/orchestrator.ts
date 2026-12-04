@@ -6,6 +6,7 @@ import { GuideDraftSchema } from "@/lib/schemas/guide";
 import { finalizeGuide } from "@/lib/scoring";
 import { assertSafeUrlShape } from "@/lib/security/safe-fetch";
 import { DISCOVERY_EXTRACT_SYSTEM, DiscoverySchema } from "./discovery";
+import { DRAFT_PARTS, fromWire, mergeParts, type DraftParts } from "./draft-wire";
 import { investigate } from "./investigation";
 import {
   RESEARCH_SYSTEM_PROMPT,
@@ -235,25 +236,39 @@ async function stageDrafting(run: RunRow, provider: ResearchProvider, state: Run
   const id = run.id;
   await addEvent(id, { stage: "drafting", action: "Generating structured guide from verified research notes", status: "started" });
   const today = new Date().toISOString().slice(0, 10);
-  const { data, usage } = await provider.extract({
-    system: RESEARCH_SYSTEM_PROMPT,
-    schema: GuideDraftSchema,
-    maxTokens: 48_000,
-    prompt: draftingPrompt({
-      input: state.input,
-      discoveryJson: JSON.stringify(state.discovery, null, 2),
-      notes: state.notes,
-      registry: registryListing(state),
-      investigation: JSON.stringify(state.investigation, null, 2),
-      today,
-    }),
+  const basePrompt = draftingPrompt({
+    input: state.input,
+    discoveryJson: JSON.stringify(state.discovery, null, 2),
+    notes: state.notes,
+    registry: registryListing(state),
+    investigation: JSON.stringify(state.investigation, null, 2),
+    today,
   });
-  state.usage.inputTokens += usage.inputTokens;
-  state.usage.outputTokens += usage.outputTokens;
-  state.draft = data;
+  const keys = Object.keys(DRAFT_PARTS) as (keyof typeof DRAFT_PARTS)[];
+  // Four smaller structured calls in parallel (one grammar for the whole guide exceeds the API's size limit).
+  const results = await Promise.all(
+    keys.map(async (k) => {
+      const part = DRAFT_PARTS[k];
+      const r = await provider.extract({
+        system: RESEARCH_SYSTEM_PROMPT,
+        schema: part.schema,
+        maxTokens: 32_000,
+        prompt: `${basePrompt}\n\nTHIS CALL: ${part.instructions} Use the registry IDs (e.g. R3) as source ids.`,
+      });
+      await addEvent(id, { stage: "drafting", action: `Drafted ${part.label}`, status: "completed" });
+      return [k, r] as const;
+    }),
+  );
+  const parts = Object.fromEntries(results.map(([k, r]) => [k, r.data])) as DraftParts;
+  for (const [, r] of results) {
+    state.usage.inputTokens += r.usage.inputTokens;
+    state.usage.outputTokens += r.usage.outputTokens;
+  }
+  const data = mergeParts(parts);
+  state.draft = fromWire(data);
   await addEvent(id, {
     stage: "drafting",
-    action: "Draft guide generated",
+    action: "Draft guide assembled",
     status: "completed",
     observation: `${data.setupSteps.length} steps, ${data.blockers.length} blockers, ${data.sources.length} cited sources.`,
   });

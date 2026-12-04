@@ -116,7 +116,7 @@ ${args.registry}
 Setup investigation results (actually executed HTTP probes — these are the only things that were "tested"):
 ${args.investigation}
 
-Produce the guide JSON. Requirements:
+Produce the guide JSON (this call may be asked for only part of it — follow THIS CALL below). Requirements:
 - sources: include only registry entries you cite; sourceType must reflect the domain (official_docs/official_policy/official_blog for the provider's own domains, composio_docs for docs.composio.dev, secondary otherwise); excerpt = a short verbatim quote from that page if you have one in the notes, otherwise a tight paraphrase; accessedAt = ${args.today}.
 - evidenceStatus per claim: documented only when an official registry source supports it; secondary for non-official; estimated for planning estimates; unverified when unsupported; blocked for things that need human access. Never use "tested" except for observations in the investigation results.
 - difficultyBreakdown: all five dimensions (prerequisites, oauth_config, scopes, approval, compliance), score 0–5 per rubric (0 none, 1 minimal, 2 standard config, 3 multiple requirements, 4 significant external dependencies, 5 extensive review/compliance) or null when evidence is insufficient. Score for the developer context above.
@@ -128,6 +128,5 @@ Produce the guide JSON. Requirements:
 - humanHandoffs: be explicit about what the agent actually did (read docs, probed portal) vs what a human must do (sign in, register, verify domain, accept terms, submit for review).
 - uncertainties: list material unknowns and how to resolve them.
 - app.oauthSupport must be "unsupported" if OAuth is not offered; then keep the guide short and explain alternatives.
-- investigationResults: copy the investigation results provided (they will be overwritten with the canonical log anyway).
 - generatedBy = "ai_pipeline", lastVerifiedAt = ${args.today}.`;
 }

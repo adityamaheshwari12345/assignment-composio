@@ -77,8 +77,12 @@ export function ResearchProgress({ runId }: { runId: string }) {
       if (r.error) throw new Error(r.error);
       setRun(r);
       if (e.events?.length) {
-        lastId.current = Number(e.events[e.events.length - 1].id);
-        setEvents((prev) => [...prev, ...e.events]);
+        lastId.current = Math.max(lastId.current, Number(e.events[e.events.length - 1].id));
+        // Polling and the stage driver can fetch overlapping ranges concurrently — merge by id.
+        setEvents((prev) => {
+          const seen = new Set(prev.map((x) => x.id));
+          return [...prev, ...(e.events as Ev[]).filter((x) => !seen.has(x.id))];
+        });
       }
       setNetError(null);
       return r as RunView;
@@ -205,7 +209,7 @@ export function ResearchProgress({ runId }: { runId: string }) {
             {events.map((e) => (
               <li key={e.id} className="px-4 py-2.5 text-sm">
                 <div className="flex items-start gap-2">
-                  {e.status === "failed" ? <XCircle className="mt-0.5 size-3.5 shrink-0 text-red-600" /> : e.status === "blocked" || e.status === "warning" ? <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600" /> : e.status === "info" ? <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" /> : e.status === "started" ? <Loader2 className="mt-0.5 size-3.5 shrink-0 text-primary" /> : <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />}
+                  {e.status === "failed" ? <XCircle className="mt-0.5 size-3.5 shrink-0 text-red-600" /> : e.status === "blocked" || e.status === "warning" ? <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600" /> : e.status === "info" ? <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" /> : e.status === "started" ? <Circle className="mt-0.5 size-3.5 shrink-0 text-primary" /> : <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-2">
                       <span className={cn("font-medium", EV_STYLE[e.status])}>{e.action}</span>

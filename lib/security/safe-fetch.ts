@@ -75,6 +75,8 @@ export type ProbeResult = {
   loginWall: boolean;
   hasPasswordField: boolean;
   textSample: string;
+  /** Visible text characters in the HTML without running JavaScript (client-rendered shells are near zero). */
+  textLength: number;
 };
 
 const LOGIN_HINTS = /(\/login|\/signin|\/sign-in|\/sign_in|\/session|accounts\.google\.com|\/auth\b|ServiceLogin|\/oauth\/authorize\?)/i;
@@ -125,7 +127,7 @@ export async function probeUrl(raw: string, opts: { maxBytes?: number; timeoutMs
       redirects.some((r) => LOGIN_HINTS.test(r)) ||
       LOGIN_HINTS.test(new URL(finalUrl).pathname) ||
       /\b(sign in|log in)\b/i.test(title ?? "");
-    return { requestedUrl: raw, finalUrl, status: res.status, redirects, title, loginWall, hasPasswordField, textSample: text.slice(0, 600) };
+    return { requestedUrl: raw, finalUrl, status: res.status, redirects, title, loginWall, hasPasswordField, textSample: text.slice(0, 600), textLength: text.length };
   }
   throw new UnsafeUrlError("Too many redirects");
 }

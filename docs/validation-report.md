@@ -1,6 +1,6 @@
 # Validation report
 
-Date: 2026-12-04. Covers the four seeded providers and the product's functional tests.
+Date: 2026-12-04. Covers the four seeded providers, three live AI research runs and the product's functional tests.
 
 ## How the research was validated
 
@@ -63,7 +63,36 @@ No OAuth app was registered and no provider approval was requested or obtained. 
 | Malformed AI output, then retry resumes from the failed stage | Integration test (test double) | Pass |
 | Hallucinated citation removed and claim downgraded | Unit and integration test | Pass |
 | Concurrent stage execution prevented | Integration test | Pass |
-| **Live research against the real Anthropic API** (e.g. Asana, or an app website URL) | Requires `ANTHROPIC_API_KEY` | **Not yet run.** No key was available in this environment. |
+| Live research against the real Anthropic API, by app name (Asana) | Live run, local dev server | Pass after fixes (see below): published `/guides/asana-v1` |
+| Live research from an app website URL (`https://linear.app`) | Live run | Pass: published `/guides/linear-v1` (partial) |
+| Refresh a published guide; old URL stays valid | Live run (Linear refresh) | Pass: `/guides/linear` → v2, `/guides/linear-v1` still served and links to latest |
+| Researched app searched again | e2e | Pass: opens the persisted guide; no new run started |
 | Conflicting provider docs | Seed guides (Slack, Gmail, GitHub) | Conflicts recorded as uncertainties and corrections, not silently resolved |
 
-Commands: `npm run lint` (0 problems) · `npm run typecheck` (0 errors) · `npm test` (33/33 passed) · `npm run build` (success) · `npx tsx scripts/e2e.ts` (all passed).
+Commands: `npm run lint` (0 problems) · `npm run typecheck` (0 errors) · `npm test` (45/45 passed) · `npm run build` (success) · `npx tsx scripts/e2e.ts` (all passed) · horizontal-overflow scan of 10 pages at 1360 px and 390 px (0 overflow).
+
+## Live research runs (real Anthropic API, `claude-opus-5-5` with server-side web search/fetch)
+
+| Run | Input | Outcome | Duration | Tokens (in / out) | Retrieved docs | Published guide |
+|---|---|---|---|---|---|---|
+| `7217c67b…` | `Asana`, public, default use case | Completed. Moderate 42/100, evidence coverage 88.8%, 15 cited sources (all verified as retrieved) | 11 min 35 s wall clock, including 3 failed drafting attempts and the time spent fixing them (see below) | 368k / 52k | 49 | `/guides/asana-v1` |
+| `cc27400f…` | `https://linear.app`, public | Partial: compliance dimension unscored (Linear publishes no compliance/security-review requirements for third-party apps), so difficulty = Incomplete; coverage 81.3% | 4 min 28 s | 423k / 53k | 60 | `/guides/linear-v1` |
+| `e6f59430…` | Refresh of `linear` | Partial, same reason; coverage 80%; published as v2, v1 kept | 4 min 11 s | 398k / 52k | 59 | `/guides/linear-v2` |
+
+What the verification stage did on these runs (all logged as events on the research page):
+- Asana: 15/15 citations matched retrieved documents; 2 claims downgraded (a blocker the model labelled "tested" → "documented"; a Composio cost claim not backed by a composio.dev source). The drafting model also recorded a **correction** of its own research notes: the approval notes said the OAuth page could not be fetched, but the source registry shows it was.
+- Asana investigation: `app.asana.com/0/my-apps` → HTTP 403 and a redirect to the login page (blocked). Developer docs: HTTP 200, public.
+- Asana's App Directory "initial response within one week" is quoted because it was retrieved from Asana's docs. No end-to-end approval timeline is claimed.
+
+### Bugs found by the live runs, and fixes
+| # | Symptom | Cause | Fix | Test |
+|---|---|---|---|---|
+| 1 | Drafting failed: `400 … too many parameters with union types (17 … limit 16)` | The full guide schema has 17 nullable fields; the API caps strict structured output at 16 | A wire schema for drafting where optional strings use `""` instead of `null`, converted back after parsing (`lib/agents/draft-wire.ts`) | `tests/schema-limits.test.ts` counts union-typed parameters per schema |
+| 2 | Drafting failed: `400 The compiled grammar is too large` | One schema for the whole guide | Drafting split into 4 smaller structured calls run in parallel and merged; plain-JSON + Zod validation (with one repair round) as a fallback if a part is still rejected | Same test file; pipeline integration test |
+| 3 | One drafting part failed Zod validation twice in fallback mode | Part still too large | Part split again (summary vs paths); the error now includes the Zod issues so a failure is diagnosable | Retry resumed from the drafting stage and published |
+| 4 | Linear's app-registration page probed as "Publicly accessible" | HTTP 200 for a client-rendered shell ("Loading…", 17 characters of text) | Pages with under 200 characters of visible text are reported as "unknown — client-rendered", never "accessible". Same rule as the Notion Playwright false positive | `tests/investigation.test.ts` |
+| 5 | Research page logged duplicate React keys; events appeared twice | Poll timer and stage driver fetched the same event range concurrently | Events merged by id | Console clean on re-run (screenshot script) |
+| 6 | Timeline showed "0+ days" | Open-ended range with min 0 | Shown as "Unknown"; other open ranges say "(upper bound unknown)" | `tests/format.test.ts` |
+| 7 | Horizontal scroll on mobile (and Gmail on desktop) | Long URLs in investigation log and steps; grid tracks without `minmax(0,1fr)` | Wrapping + constrained grid columns | Overflow scan: 0 on all pages |
+
+Harmless log noise: some `web_fetch` calls end with `url_not_in_prior_context` (the fetch tool only fetches URLs that appeared earlier in the conversation). These are logged as failed fetches, not hidden.
