@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
 import { DifficultyBadge } from "@/components/difficulty-badge";
+import { ProvenanceBadge } from "@/components/provenance-badge";
 import { APPROVAL_LABEL, formatDate, formatRange } from "@/lib/format";
 import type { AppListItem } from "@/lib/db/repo";
 
@@ -23,7 +24,10 @@ export function AppCard({ app }: { app: AppListItem }) {
         <div className="min-w-0 flex-1">
           <h3 className="font-semibold leading-tight">{app.name}</h3>
           <p className="text-xs text-muted-foreground">{app.category}</p>
-          <DifficultyBadge label={app.difficultyLabel} score={app.difficultyScore} className="mt-1.5" />
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <DifficultyBadge label={app.difficultyLabel} score={app.difficultyScore} />
+            <ProvenanceBadge generatedBy={app.generatedBy} />
+          </div>
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-2 text-xs">
@@ -41,7 +45,6 @@ export function AppCard({ app }: { app: AppListItem }) {
       <div className="flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
         <span>
           Verified {formatDate(app.lastVerifiedAt)} · {app.evidenceCoverage}% evidence
-          {app.generatedBy === "ai_pipeline" && <span className="ml-1 rounded bg-muted px-1">AI-generated</span>}
         </span>
         <span className="flex items-center gap-1 font-medium text-primary">
           View guide <ArrowRight className="size-3 transition group-hover:translate-x-0.5" />

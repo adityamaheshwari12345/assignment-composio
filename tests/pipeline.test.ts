@@ -156,3 +156,31 @@ describe("research pipeline state machine", () => {
     expect((await getRun(id))?.current_stage).toBe("oauth_research"); // exactly one stage advanced
   });
 });
+
+describe("generated-guide archives (production seed data)", () => {
+  it("imports Asana and Linear with exact slugs, version history and run logs, idempotently", async () => {
+    const { GuideArchiveSchema, importArchive } = await import("@/lib/db/archive");
+    for (const app of ["asana", "linear"]) {
+      const archive = GuideArchiveSchema.parse(JSON.parse(readFileSync(`data/generated-guides/${app}.json`, "utf8")));
+      const first = await importArchive(archive);
+      expect(first.inserted).toEqual(archive.versions.map((v) => v.slug));
+      const second = await importArchive(archive);
+      expect(second.inserted).toEqual([]);
+      expect(second.skipped).toEqual(archive.versions.map((v) => v.slug));
+    }
+    const latest = await getGuideBySlug("linear");
+    expect(latest?.slug).toBe("linear-v2");
+    expect(latest?.versions.map((v) => v.slug)).toEqual(["linear-v2", "linear-v1"]);
+    expect(latest?.runId).toBeTruthy();
+    const v1 = await getGuideBySlug("linear-v1");
+    expect(v1?.isLatest).toBe(false);
+    expect(v1?.latestSlug).toBe("linear-v2");
+    const asana = await getGuideBySlug("asana");
+    expect(asana?.guide.generatedBy).toBe("ai_pipeline");
+    expect(asana?.guide.computed.difficultyScore).toBe(42);
+    const events = await getEvents(asana!.runId!);
+    expect(events.length).toBeGreaterThan(20);
+    const [{ n }] = await query<{ n: string }>(`select count(*)::text as n from guides where slug like 'asana%' or slug like 'linear%'`);
+    expect(Number(n)).toBe(3);
+  });
+});

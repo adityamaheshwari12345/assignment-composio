@@ -136,7 +136,9 @@ export async function getGuideBySlug(slug: string) {
       where a.slug=$1 and g.context_key=$2 order by g.version desc limit 10`,
     [row.app_slug, row.context_key],
   );
-  return { guide, slug: row.slug, version: row.version, status: row.status, isLatest: row.is_latest, latestSlug: latest, appSlug: row.app_slug, versions };
+  const runId =
+    (await query<{ id: string }>(`select id from research_runs where guide_id=$1 order by started_at desc limit 1`, [row.id]))[0]?.id ?? null;
+  return { guide, slug: row.slug, version: row.version, status: row.status, isLatest: row.is_latest, latestSlug: latest, appSlug: row.app_slug, versions, runId };
 }
 
 /**
