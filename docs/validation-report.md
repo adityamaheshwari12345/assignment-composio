@@ -1,6 +1,6 @@
 # Validation report
 
-Date: 2026-12-04. Covers the four seeded providers, three live AI research runs and the product's functional tests.
+Date: 2026-12-04. Covers the four hand-researched guides, the two AI-generated guides (Asana; Linear v1 and v2), five live research runs, the pre-deployment security review and the product's functional tests. Related reports: [`evidence-audit.md`](evidence-audit.md) (manual claim checks) and [`PERFORMANCE.md`](PERFORMANCE.md) (tokens, latency, cost, model benchmark).
 
 ## How the research was validated
 
@@ -69,9 +69,19 @@ No OAuth app was registered and no provider approval was requested or obtained. 
 | Researched app searched again | e2e | Pass: opens the persisted guide; no new run started |
 | Conflicting provider docs | Seed guides (Slack, Gmail, GitHub) | Conflicts recorded as uncertainties and corrections, not silently resolved |
 
-Commands: `npm run lint` (0 problems) · `npm run typecheck` (0 errors) · `npm test` (45/45 passed) · `npm run build` (success) · `npx tsx scripts/e2e.ts` (all passed) · horizontal-overflow scan of 10 pages at 1360 px and 390 px (0 overflow).
+| Seeding is idempotent (all six guides, Linear v1+v2, research logs) | Fresh database, seeded 3 times; integration test | Pass: 7 guide versions and 124 events after every run. Found and fixed: jsonb key reordering made manual guides look "changed", creating spurious versions |
+| Hand-researched vs AI-generated clearly distinguished | Visual check, directory and guide pages | Pass: badges everywhere; AI guides carry a notice and a link to the research log |
+| Identical in-flight request joins the existing run | Integration test (route handler) | Pass |
+| Per-requester limit, daily budget (new runs and paid stages), max retries, refresh cooldown | Integration tests | Pass |
+| SSRF: DNS rebinding, redirect to a metadata IP, redirect to a non-standard port, hex IPv4-mapped IPv6 | Unit tests (mock dispatcher) and live probe (`localtest.me` resolves to 127.0.0.1) | Pass (blocked, including when the pre-check is bypassed) |
+| API key never reaches the client | Production build `.next/static` scanned for the key value, plus 6 page and API responses | Pass: 0 hits |
+| Secrets in Git history | `git log -p --all` scanned for key, token and connection-string patterns | Pass: none; only `.env.example` was ever committed |
+
+Commands: `npm run lint` (0 problems) · `npm run typecheck` (0 errors) · `npm test` (56/56 passed) · `npm run build` (success) · `npx tsx scripts/e2e.ts` (all passed) · horizontal-overflow scan of 10 pages at 1360 px and 390 px (0 overflow).
 
 ## Live research runs (real Anthropic API, `claude-opus-5-5` with server-side web search/fetch)
+
+Cost is calculated from measured tokens at list price (Opus 5.5: $4 / $20 per MTok, web search $10 per 1,000). It is not read from an invoice. Full breakdown: [`PERFORMANCE.md`](PERFORMANCE.md).
 
 | Run | Input | Outcome | Duration | Tokens (in / out) | Retrieved docs | Published guide |
 |---|---|---|---|---|---|---|
@@ -94,5 +104,20 @@ What the verification stage did on these runs (all logged as events on the resea
 | 5 | Research page logged duplicate React keys; events appeared twice | Poll timer and stage driver fetched the same event range concurrently | Events merged by id | Console clean on re-run (screenshot script) |
 | 6 | Timeline showed "0+ days" | Open-ended range with min 0 | Shown as "Unknown"; other open ranges say "(upper bound unknown)" | `tests/format.test.ts` |
 | 7 | Horizontal scroll on mobile (and Gmail on desktop) | Long URLs in investigation log and steps; grid tracks without `minmax(0,1fr)` | Wrapping + constrained grid columns | Overflow scan: 0 on all pages |
+
+Two instrumented benchmark runs (Asana, Opus 5.5 vs Sonnet 5.5) are in `docs/benchmarks/`:
+- Opus 5.5: $2.51, 239 s, coverage 88.8%.
+- Sonnet 5.5: $0.85, 131 s, coverage 77.4%.
+
+Both gave the same difficulty (45, Moderate), and the high-impact facts I checked were correct in both. Opus stays the default because of its deeper official-source evidence.
+
+### Pre-deployment review findings (fixed)
+| # | Finding | Fix | Test |
+|---|---|---|---|
+| 8 | Re-seeding created new versions of unchanged manual guides | Key-order-independent comparison | Seeded 3× on a fresh DB; integration test |
+| 9 | SSRF: `http://[::ffff:127.0.0.1]/` passed, because WHATWG URL normalises it to `::ffff:7f00:1` | Hex-form mapped addresses, NAT64, 6to4 and IPv4-compatible addresses treated as non-public | `tests/safe-fetch.test.ts` |
+| 10 | SSRF: DNS rebinding window (validate, then fetch by hostname) | Validation inside the socket's DNS lookup (undici `connect.lookup`), so the dialled IP is the validated IP | Unit test plus live check |
+| 11 | Retry endpoint allowed unlimited paid retries; refresh had no cooldown; identical concurrent requests created separate paid runs; no global cap | `lib/security/limits.ts`: max retries, refresh cooldown, de-duplication, global daily run cap, daily spend budget re-checked before every paid stage | `tests/pipeline.test.ts` |
+| 12 | Linear refresh-token lifetime understated ("unconfirmed"; the docs say 30 days) because the fetched page was truncated | Documented; the next refresh re-researches it. Fetch-limit change proposed, not applied (pipeline frozen) | Manual audit |
 
 Harmless log noise: some `web_fetch` calls end with `url_not_in_prior_context` (the fetch tool only fetches URLs that appeared earlier in the conversation). These are logged as failed fetches, not hidden.

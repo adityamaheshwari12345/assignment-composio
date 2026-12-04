@@ -17,11 +17,39 @@ export type ToolCallLog = {
   detail: string;
 };
 
+/** Token and tool usage as reported by the provider API. Optional fields are absent for providers that don't report them. */
+export type Usage = {
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens?: number;
+  cacheWriteTokens?: number;
+  webSearchRequests?: number;
+  webFetchRequests?: number;
+  apiCalls?: number;
+};
+
+export function addUsage(target: Usage, src: Usage): Usage {
+  target.inputTokens += src.inputTokens;
+  target.outputTokens += src.outputTokens;
+  for (const k of ["cacheReadTokens", "cacheWriteTokens", "webSearchRequests", "webFetchRequests", "apiCalls"] as const) {
+    if (src[k] != null) target[k] = (target[k] ?? 0) + (src[k] ?? 0);
+  }
+  return target;
+}
+
+export function diffUsage(after: Usage, before: Usage): Usage {
+  const d: Usage = { inputTokens: after.inputTokens - before.inputTokens, outputTokens: after.outputTokens - before.outputTokens };
+  for (const k of ["cacheReadTokens", "cacheWriteTokens", "webSearchRequests", "webFetchRequests", "apiCalls"] as const) {
+    if (after[k] != null) d[k] = (after[k] ?? 0) - (before[k] ?? 0);
+  }
+  return d;
+}
+
 export type ResearchResult = {
   notes: string;
   sources: RetrievedSource[];
   toolCalls: ToolCallLog[];
-  usage: { inputTokens: number; outputTokens: number };
+  usage: Usage;
 };
 
 export type ResearchRequest = {
@@ -43,7 +71,7 @@ export interface ResearchProvider {
   /** No tools. Structured extraction validated against a Zod schema. */
   extract<S extends z.ZodType>(args: { system: string; prompt: string; schema: S; maxTokens?: number }): Promise<{
     data: z.infer<S>;
-    usage: { inputTokens: number; outputTokens: number };
+    usage: Usage;
   }>;
 }
 

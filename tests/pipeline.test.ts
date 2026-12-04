@@ -95,6 +95,10 @@ describe("research pipeline state machine", () => {
     const run = await runToEnd(id, { provider: fakeProvider({ discovery: {} }), investigate: noProbe });
     expect(run?.status).toBe("completed");
     expect(run?.current_stage).toBe("done");
+    // Per-stage metrics: one entry per stage, with that stage's usage delta.
+    expect(run!.state.stageMetrics?.map((m) => m.stage)).toEqual(["discovery", "oauth_research", "approval_research", "investigation", "drafting", "verification"]);
+    const summed = run!.state.stageMetrics!.reduce((a, m) => a + m.usage.inputTokens, 0);
+    expect(summed).toBe(run!.state.usage.inputTokens);
     const found = await getGuideBySlug(run!.state.guideSlug!);
     expect(found?.guide.generatedBy).toBe("ai_pipeline");
     expect(found?.guide.sources.some((s) => s.url.includes("made-up.example"))).toBe(false);
@@ -182,5 +186,61 @@ describe("generated-guide archives (production seed data)", () => {
     expect(events.length).toBeGreaterThan(20);
     const [{ n }] = await query<{ n: string }>(`select count(*)::text as n from guides where slug like 'asana%' or slug like 'linear%'`);
     expect(Number(n)).toBe(3);
+  });
+});
+
+describe("spending and abuse controls", () => {
+  const body = (q: string) =>
+    new Request("http://localhost/api/research", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-real-ip": `203.0.113.${Math.floor(Math.random() * 200)}` },
+      body: JSON.stringify({ query: q }),
+    });
+
+  it("joins an in-flight run for the same request instead of starting a second paid run", async () => {
+    process.env.ANTHROPIC_API_KEY ??= "test-key-not-used";
+    const { POST } = await import("@/app/api/research/route");
+    const a = await (await POST(body("Dedupe Test App"))).json();
+    const b = await (await POST(body("dedupe test app"))).json();
+    expect(a.runId).toBeTruthy();
+    expect(b.runId).toBe(a.runId);
+    expect(b.deduplicated).toBe(true);
+  });
+
+  it("enforces the per-requester hourly limit", async () => {
+    const { assertCanStartRun, LIMITS } = await import("@/lib/security/limits");
+    for (let i = 0; i < LIMITS.perRequesterPerHour; i++) await createRun({ ...input, query: `limit ${i}` }, { requesterHash: "busy-user" });
+    await expect(assertCanStartRun("busy-user")).rejects.toThrow(/Rate limit/);
+    await expect(assertCanStartRun("someone-else")).resolves.toBeUndefined();
+  });
+
+  it("stops paid stages and new runs when the daily budget is spent", async () => {
+    const { assertCanStartRun } = await import("@/lib/security/limits");
+    const id = await createRun({ ...input, query: "budget hog" }, { requesterHash: "x" });
+    await query(`update research_runs set state = jsonb_set(state, '{usage}', '{"inputTokens": 20000000, "outputTokens": 0}') where id=$1`, [id]);
+    await expect(assertCanStartRun("fresh-user")).rejects.toThrow(/daily research budget/);
+    const victim = await createRun({ ...input, query: "blocked by budget" }, { requesterHash: "y" });
+    const r = await advanceRun(victim, { provider: fakeProvider({ discovery: {} }), investigate: noProbe });
+    expect(r.reason).toBe("failed");
+    expect((await getRun(victim))?.error_message).toMatch(/daily research budget/);
+    await query(`delete from research_runs where id=$1`, [id]);
+  });
+
+  it("caps retries per run", async () => {
+    const { POST: retry } = await import("@/app/api/research/[id]/retry/route");
+    const id = await createRun({ ...input, query: "flaky" }, { requesterHash: "z" });
+    const ctx = { params: Promise.resolve({ id }) };
+    const statuses: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      await query(`update research_runs set status='failed' where id=$1`, [id]);
+      statuses.push((await retry(new Request("http://localhost", { method: "POST" }), ctx)).status);
+    }
+    expect(statuses).toEqual([200, 200, 429, 429]);
+  });
+
+  it("refuses to refresh a guide researched within the cooldown window", async () => {
+    const { assertCanRefresh } = await import("@/lib/security/limits");
+    const { contextKey } = await import("@/lib/db/repo");
+    await expect(assertCanRefresh("notion-test", contextKey("public", []))).rejects.toThrow(/can be refreshed again/);
   });
 });

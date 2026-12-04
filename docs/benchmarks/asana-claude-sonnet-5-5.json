@@ -1,0 +1,1728 @@
+{
+  "model": "claude-sonnet-5-5",
+  "query": "Asana",
+  "runId": "704e760d-a80f-4e23-b45f-82b76cad2745",
+  "status": "completed",
+  "error": null,
+  "wallMs": 130845,
+  "usage": {
+    "apiCalls": 8,
+    "inputTokens": 226195,
+    "outputTokens": 36249,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "webFetchRequests": 9,
+    "webSearchRequests": 4
+  },
+  "costUsd": 0.8548800000000001,
+  "stages": [
+    {
+      "at": "2026-12-04T18:05:39.973Z",
+      "ms": 21734,
+      "stage": "discovery",
+      "usage": {
+        "apiCalls": 2,
+        "inputTokens": 19561,
+        "outputTokens": 2582,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "webFetchRequests": 1,
+        "webSearchRequests": 1
+      },
+      "provider": "anthropic:claude-sonnet-5-5",
+      "costUsd": 0.074942
+    },
+    {
+      "at": "2026-12-04T18:06:11.340Z",
+      "ms": 31349,
+      "stage": "oauth_research",
+      "usage": {
+        "apiCalls": 1,
+        "inputTokens": 81177,
+        "outputTokens": 4587,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "webFetchRequests": 5,
+        "webSearchRequests": 1
+      },
+      "provider": "anthropic:claude-sonnet-5-5",
+      "costUsd": 0.218224
+    },
+    {
+      "at": "2026-12-04T18:06:40.797Z",
+      "ms": 29438,
+      "stage": "approval_research",
+      "usage": {
+        "apiCalls": 1,
+        "inputTokens": 66340,
+        "outputTokens": 3985,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "webFetchRequests": 3,
+        "webSearchRequests": 2
+      },
+      "provider": "anthropic:claude-sonnet-5-5",
+      "costUsd": 0.19252999999999998
+    },
+    {
+      "at": "2026-12-04T18:06:41.598Z",
+      "ms": 781,
+      "stage": "investigation",
+      "usage": {
+        "apiCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "webFetchRequests": 0,
+        "webSearchRequests": 0
+      },
+      "provider": null,
+      "costUsd": 0
+    },
+    {
+      "at": "2026-12-04T18:07:28.951Z",
+      "ms": 47339,
+      "stage": "drafting",
+      "usage": {
+        "apiCalls": 4,
+        "inputTokens": 59117,
+        "outputTokens": 25095,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "webFetchRequests": 0,
+        "webSearchRequests": 0
+      },
+      "provider": "anthropic:claude-sonnet-5-5",
+      "costUsd": 0.369184
+    },
+    {
+      "at": "2026-12-04T18:07:29.062Z",
+      "ms": 71,
+      "stage": "verification",
+      "usage": {
+        "apiCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "webFetchRequests": 0,
+        "webSearchRequests": 0
+      },
+      "provider": null,
+      "costUsd": 0
+    }
+  ],
+  "registry": {
+    "total": 33,
+    "fetched": 3
+  },
+  "events": 32,
+  "computed": {
+    "difficultyScore": 45,
+    "difficultyLabel": "Moderate",
+    "difficultyComplete": true,
+    "partialScore": null,
+    "evidenceCoverage": 77.4,
+    "evidenceCounts": {
+      "blocked": 3,
+      "secondary": 8,
+      "documented": 48,
+      "unverified": 3
+    }
+  },
+  "guide": {
+    "app": {
+      "name": "Asana",
+      "slug": "asana",
+      "website": null,
+      "developerPortal": "https://app.asana.com/0/my-apps",
+      "category": "Project management",
+      "oauthSupport": "supported",
+      "authMethods": [
+        "OAuth 2.0 (authorization code grant, with optional PKCE)",
+        "Personal Access Token (PAT)",
+        "Service account token",
+        "OpenID Connect"
+      ]
+    },
+    "context": {
+      "useCase": "AI agent acting on behalf of multiple external users (multi-tenant SaaS)",
+      "distributionType": "public",
+      "requestedScopes": [],
+      "assumptions": [
+        "DEFAULT CONTEXT: the developer did not specify a use case, so a multi-tenant SaaS AI agent acting for external users was assumed.",
+        "Requested permissions were not specified, so no scope recommendation is tied to specific agent actions.",
+        "Distribution is assumed public (any Asana workspace).",
+        "Nothing was registered, submitted or logged into; only pages were read and one HTTP probe of the docs was run."
+      ],
+      "isDefaultContext": true
+    },
+    "summary": {
+      "verdict": "Asana supports standard OAuth 2.0 and a self-service console, so a test connection should be quick. For public multi-tenant use, set distribution to 'Any workspace'. Asana's own docs conflict on whether provider review is required for this, and Enterprise admins may block the app, so plan for review and admin-approval friction.",
+      "difficultyBreakdown": [
+        {
+          "dimension": "prerequisites",
+          "score": 2,
+          "reason": "An Asana account that can open the developer console is needed. A human must create the app and accept the API Terms. Paid-plan requirements were not confirmed.",
+          "sourceIds": [
+            "R1",
+            "R10"
+          ]
+        },
+        {
+          "dimension": "oauth_config",
+          "score": 2,
+          "reason": "Standard authorization code flow with 1-hour access tokens and refresh tokens. The redirect URL must be https. Distribution must be set to Any workspace for external tenants.",
+          "sourceIds": [
+            "R1",
+            "R11",
+            "R27"
+          ]
+        },
+        {
+          "dimension": "scopes",
+          "score": 2,
+          "reason": "Scopes use a <resource>:<action> model and are not inherited. Apps registered with specific scopes must send them, and re-authorization is not additive. The full scope list was not retrieved, and requested permissions were not specified.",
+          "sourceIds": [
+            "R1"
+          ]
+        },
+        {
+          "dimension": "approval",
+          "score": 3,
+          "reason": "The docs conflict. Share your app says users from any workspace can authorize with the link, while Publish your app says review is needed to make the app available beyond your own organization. Enterprise admins may also block apps. Directory review targets a first response within one week.",
+          "sourceIds": [
+            "R20",
+            "R27",
+            "R23",
+            "R28"
+          ]
+        },
+        {
+          "dimension": "compliance",
+          "score": 2,
+          "reason": "Directory submission requires a privacy policy URL, a support URL and company information. No security assessment for REST-only OAuth apps was found. Apps with app components get a security review, which a REST-only agent probably does not need.",
+          "sourceIds": [
+            "R20",
+            "R22"
+          ]
+        }
+      ],
+      "activeSetupEffort": {
+        "min": 30,
+        "max": 60,
+        "unit": "minutes",
+        "assumptions": [
+          "Scopes are already chosen.",
+          "The HTTPS callback URL already exists.",
+          "Covers console app creation, redirect URL, scopes and secret storage only, not agent code."
+        ],
+        "evidenceStatus": "estimated",
+        "sourceIds": [
+          "R1"
+        ],
+        "note": "Planning estimate, not an Asana figure. Console steps are documented in the OAuth guide."
+      },
+      "timeToTestConnection": {
+        "min": 1,
+        "max": 4,
+        "unit": "hours",
+        "assumptions": [
+          "The developer uses their own workspace, a free account or a sandbox.",
+          "The app stays private or limited to specific workspaces.",
+          "Includes writing and running a basic authorization flow."
+        ],
+        "evidenceStatus": "estimated",
+        "sourceIds": [
+          "R1",
+          "R11",
+          "R20"
+        ],
+        "note": "Docs say internal or test integrations can use an OAuth app without review. Sandbox eligibility is unconfirmed."
+      },
+      "approvalWait": {
+        "min": 1,
+        "max": 3,
+        "unit": "weeks",
+        "assumptions": [
+          "The app is submitted for App Directory review with a complete listing.",
+          "The 1-week figure is the stated initial response target.",
+          "Extra weeks assume the app is sent back for changes."
+        ],
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R20"
+        ],
+        "note": "Asana aims for an initial response within one week and says this is not a guarantee. Complex apps may take longer. The upper bound is an estimate."
+      },
+      "timeToProduction": {
+        "min": 1,
+        "max": 4,
+        "unit": "weeks",
+        "assumptions": [
+          "The developer submits for directory review and handles the listing assets (about 0.5 to 1 day).",
+          "If Any workspace works without review, production could be faster, but this is unconfirmed.",
+          "Enterprise admin approvals at customer tenants are not included and may add delay per tenant."
+        ],
+        "evidenceStatus": "estimated",
+        "sourceIds": [
+          "R20",
+          "R27"
+        ],
+        "note": "Estimate combining the stated one-week review response target with listing preparation and a rework buffer."
+      },
+      "approvalRequired": "conditional",
+      "approvalSummary": "Internal tools and testing need no review. For public use, Publish your app says review is needed to make the app available in any workspace beyond your own organization, while Share your app says Any workspace lets users authorize with the link. Whether Asana enforces review is unconfirmed. Directory listing needs Any workspace and submission through the console. Individual users must also consent, and Enterprise admins may block or require approval. There is no evidence any app is approved.",
+      "potentialCosts": [
+        {
+          "item": "App Directory review fee",
+          "detail": "No fee was stated in the pages read. Not confirmed.",
+          "evidenceStatus": "unverified",
+          "sourceIds": [
+            "R20"
+          ]
+        },
+        {
+          "item": "API plan and rate limits",
+          "detail": "Official pricing and rate limits were not retrieved. A third-party issue claims free domains get 150 requests per minute and paid domains 1,500. Treat this as unconfirmed.",
+          "evidenceStatus": "secondary",
+          "sourceIds": [
+            "R24"
+          ]
+        },
+        {
+          "item": "Customer plan for admin controls",
+          "detail": "Third-party sources conflict on which plan tier has the admin Apps tab, so customer plan requirements are unconfirmed.",
+          "evidenceStatus": "secondary",
+          "sourceIds": [
+            "R31",
+            "R33"
+          ]
+        },
+        {
+          "item": "Composio managed OAuth",
+          "detail": "Composio lists managed OAuth for Asana. Pricing for it was not retrieved.",
+          "evidenceStatus": "secondary",
+          "sourceIds": [
+            "R19"
+          ]
+        }
+      ],
+      "nextAction": "Have a human open https://app.asana.com/0/my-apps, create the app with an HTTPS redirect URL, and store the credentials in a secret vault. Then fetch https://developers.asana.com/docs/oauth-scopes to choose least-privilege scopes, and ask on the Asana developer forum whether an unreviewed Any workspace app works for external tenants. Submit for directory review in parallel."
+    },
+    "scenarios": [
+      {
+        "scenario": "internal_testing",
+        "summary": "Internal tools and test integrations can use an OAuth app without review. Apps are private by default, and you can test in an existing workspace, a free account or a requested developer sandbox. Sandbox eligibility is unconfirmed. Nothing was registered or tested by the agent.",
+        "approvalRequired": "no",
+        "keyDifferences": [
+          "Asana's Publish page says an internal tool or test integration can use an OAuth app without review.",
+          "Apps start private to the developer; sharing with specific workspaces you belong to does not require review.",
+          "Each user still sees a consent screen and must click Allow.",
+          "Register an https redirect URL (http is not allowed at registration), and PKCE is mandatory for localhost/127.0.0.1 redirects."
+        ],
+        "sourceIds": [
+          "R20",
+          "R11",
+          "R1",
+          "R23"
+        ]
+      },
+      {
+        "scenario": "public_multi_user",
+        "summary": "DEFAULT ASSUMPTION: the developer did not specify a use case, so this assumes a multi-tenant SaaS AI agent acting for external users, with public distribution and unspecified scopes. Set distribution to 'Any workspace'. Asana's docs conflict on whether review is required: the Share page and a forum post say users from any workspace can authorize with the link, while the fully fetched Publish page lists making the app available in any workspace beyond your own organization among the reasons to submit for review. Whether Asana enforces review before 'Any workspace' works for external tenants is unconfirmed. Enterprise admins may also block the app per workspace.",
+        "approvalRequired": "unknown",
+        "keyDifferences": [
+          "Distribution must be changed from private to Any workspace.",
+          "The Publish page says submitting for review is not required to obtain a token, yet also lists any-workspace availability as a reason to submit; this contradiction is unresolved.",
+          "Enterprise admins can manage or block apps and may require approval; the consent screen reportedly links to an approval request, but whether this has fully shipped is unconfirmed.",
+          "Provide listing details even if you never publish, as admins use them to decide on approval.",
+          "Next action (human): ask on the Asana developer forum whether an unreviewed Any-workspace app works for arbitrary external tenants, and submit for review in parallel."
+        ],
+        "sourceIds": [
+          "R20",
+          "R27",
+          "R23",
+          "R11",
+          "R28",
+          "R32"
+        ]
+      },
+      {
+        "scenario": "marketplace",
+        "summary": "Listing in the Asana App Directory is a separate review from OAuth use. Asana strongly recommends it for sharing with the community. The app must be shared to Any workspace and submitted via Developer Console > Submit for review. Asana aims for an initial response within one week, which is not a guarantee. Review criteria beyond the QA checklist were not retrieved because the app listing guidelines page was not fetched.",
+        "approvalRequired": "yes",
+        "keyDifferences": [
+          "Required materials: app icon, OAuth redirect URL, app images, short description, long description of at least 250 characters, company information, support page URL and privacy policy URL.",
+          "After submission the app is not editable; you get an email on passing and then click Publish app.",
+          "Published apps cannot be edited; you must duplicate the app and resubmit for review.",
+          "Apps with app components get an additional security review; a REST-only OAuth agent does not appear to need it, but this was not verified.",
+          "Asana has not published a rejection-reason list."
+        ],
+        "sourceIds": [
+          "R20",
+          "R27",
+          "R21",
+          "R22"
+        ]
+      },
+      {
+        "scenario": "sensitive_data",
+        "summary": "Requested scopes and data types were not specified, so this is mostly unverified. Asana scopes are <resource>:<action> and are not inherited. A Full permissions toggle grants all endpoints. No security assessment, domain verification or fee was found in the pages read for REST-only OAuth apps, which is unconfirmed rather than confirmed absent. Enterprise customers may block the app for admin-policy reasons. The full scope list page was not fetched.",
+        "approvalRequired": "unknown",
+        "keyDifferences": [
+          "Register the minimum scopes; requesting a scope that is not registered returns forbidden_scopes.",
+          "Full permissions is easier but broader, and is a poor fit for least privilege.",
+          "Sensitive or restricted scope categories are unconfirmed; the OAuth page flags none.",
+          "Enterprise admin approval is likely to be more scrutinized for broad data access (inference, unconfirmed).",
+          "Next action: fetch https://developers.asana.com/docs/oauth-scopes and map agent actions to least-privilege scopes."
+        ],
+        "sourceIds": [
+          "R1",
+          "R27",
+          "R20"
+        ]
+      }
+    ],
+    "managedOAuth": {
+      "availability": "available",
+      "recommendation": "The Composio Asana toolkit page shows 'Composio-managed OAuth available'. For a fast start and testing, managed OAuth avoids registering your own Asana app. For a public multi-tenant product, check first whether the managed app is set to Any workspace, which scopes it requests, and whether customer admins might block it; none of this is stated in the retrieved page.",
+      "whenToUseCustom": "Use your own Asana app when you want your branding on the consent screen, control over scopes and distribution, your own App Directory listing, or admin-approval flows tied to your app. Create it in the Asana developer console at https://app.asana.com/0/my-apps, add the Composio redirect URL https://backend.composio.dev/api/v1/auth-apps/add, and enter the client ID and secret in a Composio auth config. A human must create the app and store the secret securely; never paste it into chat.",
+      "sourceIds": [
+        "R19",
+        "R1"
+      ]
+    },
+    "integrationPaths": [
+      {
+        "name": "Composio managed OAuth",
+        "description": "Use Composio's shared Asana OAuth app so users authorize without you registering an Asana app. The toolkit lists 247 tools and 6 triggers. Which scopes it requests and whether it is distributed to any workspace is unknown.",
+        "bestFor": "Prototyping, internal testing and fast launch before committing to your own app registration.",
+        "recommended": true,
+        "sourceIds": [
+          "R19"
+        ]
+      },
+      {
+        "name": "Custom OAuth app via Composio (bring your own credentials)",
+        "description": "Register an Asana OAuth app in the developer console, set the Composio redirect URL, choose scopes, set distribution to Any workspace and supply the client ID and secret in a Composio auth config.",
+        "bestFor": "Public multi-tenant production with your own branding, scope control and optional App Directory listing.",
+        "recommended": true,
+        "sourceIds": [
+          "R19",
+          "R1",
+          "R27"
+        ]
+      },
+      {
+        "name": "Direct OAuth 2.0 authorization code grant (with optional PKCE)",
+        "description": "Implement the flow yourself: authorize at https://app.asana.com/-/oauth_authorize, exchange at https://app.asana.com/-/oauth_token and revoke at https://app.asana.com/-/oauth_revoke. Access tokens last 1 hour and refresh tokens are provided. PKCE is mandatory for localhost and native redirects, and the docs still say to send client_secret, so use a confidential server-side client.",
+        "bestFor": "Teams that want full control of token storage and refresh logic.",
+        "recommended": false,
+        "sourceIds": [
+          "R1"
+        ]
+      },
+      {
+        "name": "Personal Access Token / service account token",
+        "description": "These work only within your own organization, so they do not suit multi-tenant use with external users. Service account details and plan requirements were not retrieved.",
+        "bestFor": "Single-organization internal automation only.",
+        "recommended": false,
+        "sourceIds": [
+          "R8"
+        ]
+      },
+      {
+        "name": "Asana MCP server",
+        "description": "Asana documents an integration path with its MCP server. The notes show that apps need workspace availability, or users see 'This app is not available to your Asana workspace or organization'. Details were seen only in a search snippet.",
+        "bestFor": "MCP-based agents that follow Asana's MCP integration guide.",
+        "recommended": false,
+        "sourceIds": [
+          "R14"
+        ]
+      }
+    ],
+    "prerequisites": [
+      {
+        "item": "Asana account able to open the developer console (https://app.asana.com/0/my-apps)",
+        "requirement": "required",
+        "condition": "Human must sign in. Any paid-plan requirement or separate developer approval is unconfirmed.",
+        "evidenceStatus": "blocked",
+        "sourceIds": [
+          "R1",
+          "R10"
+        ]
+      },
+      {
+        "item": "Create an OAuth app and accept the Asana API Terms",
+        "requirement": "required",
+        "condition": "Needed for the custom-app path; not needed for Composio managed OAuth. The API Terms checkbox comes from a possibly outdated third-party doc.",
+        "evidenceStatus": "secondary",
+        "sourceIds": [
+          "R1",
+          "R17"
+        ]
+      },
+      {
+        "item": "HTTPS redirect URL",
+        "requirement": "required",
+        "condition": "Non-native apps must register an https redirect URL; http localhost acceptance is contradictory and unconfirmed. PKCE is mandatory for localhost redirects.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1"
+        ]
+      },
+      {
+        "item": "Client ID and client secret stored in a secret store",
+        "requirement": "required",
+        "condition": "Custom-app path. The secret appears in the app's OAuth tab and can be reset.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1"
+        ]
+      },
+      {
+        "item": "OAuth permission scopes selected",
+        "requirement": "required",
+        "condition": "Register specific scopes or enable Full permissions. Scopes were not specified by the developer, and the full scope list page was not fetched.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1"
+        ]
+      },
+      {
+        "item": "Distribution set to Any workspace",
+        "requirement": "required",
+        "condition": "Needed for public multi-tenant use; apps are private by default.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R11",
+          "R27"
+        ]
+      },
+      {
+        "item": "App Directory review submission",
+        "requirement": "conditional",
+        "condition": "Required for directory listing. Whether it is enforced for external Any-workspace use is unresolved because Asana's docs conflict.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R20",
+          "R27",
+          "R23"
+        ]
+      },
+      {
+        "item": "Listing materials: icon, images, short and long (250+ characters) descriptions, company info, support URL and privacy policy URL",
+        "requirement": "conditional",
+        "condition": "Required for directory submission. Filling in listing details is also advised so Enterprise admins can evaluate the app.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R20",
+          "R27"
+        ]
+      },
+      {
+        "item": "Enterprise admin approval handling",
+        "requirement": "conditional",
+        "condition": "Some Enterprise orgs manage or block apps; build an in-product message directing users to their admin. Admin console plan tiers conflict between third-party sources and are unconfirmed.",
+        "evidenceStatus": "secondary",
+        "sourceIds": [
+          "R27",
+          "R28",
+          "R32",
+          "R31",
+          "R33"
+        ]
+      },
+      {
+        "item": "Developer sandbox or test workspace",
+        "requirement": "optional",
+        "condition": "You can test in an existing workspace, a free account or a requested developer sandbox; sandbox eligibility is unconfirmed.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R11"
+        ]
+      },
+      {
+        "item": "Pricing and rate-limit plan requirements",
+        "requirement": "optional",
+        "condition": "Official pricing and rate limits were not retrieved. A third-party issue cites 150 requests/min on free and 1,500/min on paid domains; treat as unverified.",
+        "evidenceStatus": "secondary",
+        "sourceIds": [
+          "R24"
+        ]
+      }
+    ],
+    "setupSteps": [
+      {
+        "id": "step-1",
+        "title": "Confirm assumptions and choose least-privilege scopes",
+        "phase": "test",
+        "instructions": [
+          "The use case (multi-tenant AI agent acting for external users) and public distribution are defaults, because the developer did not specify them. Confirm or correct them.",
+          "No requested permissions were specified. List the Asana actions your agent needs.",
+          "Fetch https://developers.asana.com/docs/oauth-scopes (not retrieved in this run) and map each action to the narrowest <resource>:<action> scopes.",
+          "Scopes are not inherited, so `write` does not imply `read`."
+        ],
+        "expectedResult": "A written, minimal scope list ready to register in the console.",
+        "officialUrl": "https://developers.asana.com/docs/oauth",
+        "estimatedEffort": {
+          "min": 30,
+          "max": 90,
+          "unit": "minutes"
+        },
+        "prerequisites": [
+          "Defined list of agent actions"
+        ],
+        "responsibleParty": "human",
+        "agentActionStatus": "not_attempted",
+        "agentActionNote": "The agent read the OAuth guide scope-model section only. It did not fetch the full scope list page, so no specific scope recommendation is made.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1"
+        ],
+        "blockers": [
+          {
+            "title": "Full scope list not retrieved",
+            "resolution": "Open https://developers.asana.com/docs/oauth-scopes, or append .md to the URL as the OAuth page's 'For AI agents' note suggests."
+          }
+        ]
+      },
+      {
+        "id": "step-2",
+        "title": "Sign in and open the Asana developer console",
+        "phase": "test",
+        "instructions": [
+          "Sign in to an Asana account that can open the developer console.",
+          "Open https://app.asana.com/0/my-apps ('My apps'), which the official OAuth guide links as the developer console.",
+          "Plan or paid-tier requirements for creating an app were not confirmed."
+        ],
+        "expectedResult": "Access to the My apps page in the developer console.",
+        "officialUrl": "https://app.asana.com/0/my-apps",
+        "estimatedEffort": {
+          "min": 5,
+          "max": 15,
+          "unit": "minutes"
+        },
+        "prerequisites": [
+          "Asana account"
+        ],
+        "responsibleParty": "human",
+        "agentActionStatus": "not_possible",
+        "agentActionNote": "The agent cannot sign in. The only probe opened the public docs (HTTP 200, redirected to /docs/overview). The console was not probed.",
+        "evidenceStatus": "blocked",
+        "sourceIds": [
+          "R1"
+        ],
+        "blockers": [
+          {
+            "title": "Login required",
+            "resolution": "A human must sign in. Check whether any plan requirement applies in the console or on Asana's pricing page (not retrieved)."
+          }
+        ]
+      },
+      {
+        "id": "step-3",
+        "title": "Create the OAuth app and register redirect URL and scopes",
+        "phase": "test",
+        "instructions": [
+          "Select 'Create new app'.",
+          "Enter an app name. Users see it on the consent screen and in their authorized-apps list. You can change it later.",
+          "Add an https redirect URL, for example https://<your-domain>/oauth/asana/callback. This is a placeholder, not an Asana value.",
+          "Under OAuth > Permission scopes, register the minimum scopes from step 1. Avoid the 'Full permissions' toggle unless needed.",
+          "Optionally add an icon and description.",
+          "Accept the Asana API Terms if prompted. A third-party 2024 snippet describes this checkbox, so the form may have changed."
+        ],
+        "expectedResult": "An app with a client ID and client secret on its OAuth tab.",
+        "officialUrl": "https://developers.asana.com/docs/oauth",
+        "estimatedEffort": {
+          "min": 15,
+          "max": 45,
+          "unit": "minutes"
+        },
+        "prerequisites": [
+          "Console access",
+          "Scope list",
+          "Production or staging HTTPS callback URL"
+        ],
+        "responsibleParty": "human",
+        "agentActionStatus": "not_attempted",
+        "agentActionNote": "The agent cannot register apps. It only read the documentation.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1",
+          "R17"
+        ],
+        "blockers": [
+          {
+            "title": "http://localhost redirect support unconfirmed",
+            "resolution": "The official page says http is not allowed at registration and suggests stunnel or a self-signed certificate for development. One older third-party source registers http://localhost, so verify in the console."
+          }
+        ]
+      },
+      {
+        "id": "step-4",
+        "title": "Store client credentials securely",
+        "phase": "test",
+        "instructions": [
+          "Copy the client ID and client secret from the app's OAuth tab.",
+          "Put them directly into a secret manager or environment vault.",
+          "Do not paste them into chat, tickets or source control.",
+          "The secret can be reset in the same tab if it is exposed."
+        ],
+        "expectedResult": "Credentials held in a vault and available to the backend only.",
+        "officialUrl": "https://developers.asana.com/docs/oauth",
+        "estimatedEffort": {
+          "min": 5,
+          "max": 15,
+          "unit": "minutes"
+        },
+        "prerequisites": [
+          "Registered app"
+        ],
+        "responsibleParty": "human",
+        "agentActionStatus": "not_possible",
+        "agentActionNote": "The agent must not request or hold developer secrets.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1"
+        ],
+        "blockers": []
+      },
+      {
+        "id": "step-5",
+        "title": "Implement the authorization code flow with state, PKCE and refresh",
+        "phase": "test",
+        "instructions": [
+          "Redirect the user to https://app.asana.com/-/oauth_authorize with client_id, redirect_uri, response_type=code, state and a scope parameter. Apps registered with specific scopes must send scope.",
+          "Verify that the returned state matches the one you sent.",
+          "Exchange the code at https://app.asana.com/-/oauth_token. The docs still say to send client_secret, so use a confidential server-side client.",
+          "Use PKCE (code_challenge with S256, then code_verifier) as defense in depth. It is mandatory only for localhost, 127.0.0.1 and native URN redirects.",
+          "Refresh with grant_type=refresh_token before the 1-hour access token expires.",
+          "Store tokens per user and per workspace, and treat them as opaque.",
+          "Handle the forbidden_scopes error. Re-authorization is not additive, so send the full scope set each time."
+        ],
+        "expectedResult": "A working consent, token exchange and refresh cycle for a test user.",
+        "officialUrl": "https://developers.asana.com/docs/oauth",
+        "estimatedEffort": {
+          "min": 0.5,
+          "max": 2,
+          "unit": "days"
+        },
+        "prerequisites": [
+          "Stored credentials",
+          "Backend callback endpoint"
+        ],
+        "responsibleParty": "both",
+        "agentActionStatus": "not_attempted",
+        "agentActionNote": "Nothing was executed against the OAuth endpoints. The endpoint details come from reading the OAuth guide.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1"
+        ],
+        "blockers": [
+          {
+            "title": "Refresh-token rotation and expiry not documented in the pages read",
+            "resolution": "Test refresh behavior in a sandbox, and store any new refresh token returned."
+          }
+        ]
+      },
+      {
+        "id": "step-6",
+        "title": "Test in your own workspace or a sandbox",
+        "phase": "test",
+        "instructions": [
+          "Authorize the app yourself in a workspace you belong to. The default distribution is private to the developer.",
+          "A free account or a requested developer sandbox can serve as a test environment. Sandbox eligibility and limits are unconfirmed.",
+          "Confirm the consent screen shows the correct app name and scopes.",
+          "Confirm the token response includes the user's data object and that refresh works."
+        ],
+        "expectedResult": "A successful end-to-end test connection with at least one user.",
+        "officialUrl": "https://developers.asana.com/docs/overview",
+        "estimatedEffort": {
+          "min": 1,
+          "max": 4,
+          "unit": "hours"
+        },
+        "prerequisites": [
+          "Working OAuth implementation"
+        ],
+        "responsibleParty": "human",
+        "agentActionStatus": "not_attempted",
+        "agentActionNote": "The agent cannot log in or authorize apps.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R11",
+          "R1"
+        ],
+        "blockers": []
+      },
+      {
+        "id": "step-7",
+        "title": "Set distribution to 'Any workspace'",
+        "phase": "production",
+        "instructions": [
+          "In the developer console open Manage distribution and select 'Any workspace' so users from other workspaces can authorize.",
+          "Anyone with the authorization URL can then authorize the app.",
+          "One official page says review is needed to make the app available to any workspace beyond your own organization. Others say Any workspace works without review. This contradiction is unresolved, so verify with a test account in an external workspace.",
+          "Ask on the Asana developer forum (https://forum.asana.com/c/developersapi/24) whether an unreviewed 'Any workspace' app works for arbitrary external tenants."
+        ],
+        "expectedResult": "A user in an external workspace can reach the consent screen, or you learn that review is required first.",
+        "officialUrl": "https://developers.asana.com/docs/share-your-app",
+        "estimatedEffort": {
+          "min": 15,
+          "max": 60,
+          "unit": "minutes"
+        },
+        "prerequisites": [
+          "Successful test connection"
+        ],
+        "responsibleParty": "human",
+        "agentActionStatus": "not_attempted",
+        "agentActionNote": "The agent only read the documentation. No distribution setting was changed.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R27",
+          "R11",
+          "R20",
+          "R23"
+        ],
+        "blockers": [
+          {
+            "title": "Contradictory documentation on whether review gates Any workspace",
+            "resolution": "Test with an external account and ask on the Asana developer forum. Submit for review in parallel (step 8)."
+          }
+        ]
+      },
+      {
+        "id": "step-8",
+        "title": "Prepare listing details and submit for review (recommended for public launch)",
+        "phase": "production",
+        "instructions": [
+          "Distribution must be 'Any workspace' before submission.",
+          "Prepare an app icon, app images, a short description and a long description of at least 250 characters.",
+          "Prepare company information, a support page URL and a privacy policy URL. A setup guide and screencast link are optional.",
+          "Read https://developers.asana.com/docs/app-listing-guidelines first (not retrieved in this run).",
+          "Open Submit for review in the developer console and complete the pre-flight checklist.",
+          "The app cannot be edited after submission. You get an email if it passes, then click Publish app.",
+          "Asana aims for an initial response within about one week. This is not a guarantee.",
+          "Even if you never publish, fill in the listing details, because Enterprise admins use them to decide whether to approve or block the app."
+        ],
+        "expectedResult": "The app is submitted. Approval is not implied until Asana confirms it.",
+        "officialUrl": "https://developers.asana.com/docs/publish-your-app",
+        "estimatedEffort": {
+          "min": 0.5,
+          "max": 1,
+          "unit": "days"
+        },
+        "prerequisites": [
+          "Distribution set to Any workspace",
+          "Privacy policy",
+          "Support page",
+          "Company information"
+        ],
+        "responsibleParty": "human",
+        "agentActionStatus": "not_attempted",
+        "agentActionNote": "The agent cannot submit anything. It read the Publish page, which was fetched in full.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R20",
+          "R27"
+        ],
+        "blockers": [
+          {
+            "title": "Review criteria beyond the QA checklist not read",
+            "resolution": "Fetch the app listing guidelines before submitting."
+          },
+          {
+            "title": "Review wait is external",
+            "resolution": "Plan for roughly 1 week or more for a first response. Asana does not guarantee this."
+          }
+        ]
+      },
+      {
+        "id": "step-9",
+        "title": "Build handling for admin-blocked workspaces and revocation",
+        "phase": "production",
+        "instructions": [
+          "Enterprise admins may manage which apps are allowed. A block prevents authorization in that workspace, and the consent screen may link to an approval request.",
+          "Add an in-product message telling the user to ask their Asana admin to approve the app, using the same wording as your listing details.",
+          "Handle the 'This app is not available to your Asana workspace or organization' error.",
+          "Revoke tokens with POST https://app.asana.com/-/oauth_revoke using the refresh token only. Access tokens are rejected.",
+          "Workspace-specific blocking was announced, and whether it has fully shipped is unconfirmed."
+        ],
+        "expectedResult": "Blocked or revoked tenants get a clear recovery path instead of a silent failure.",
+        "officialUrl": "https://developers.asana.com/docs/share-your-app",
+        "estimatedEffort": {
+          "min": 0.5,
+          "max": 1.5,
+          "unit": "days"
+        },
+        "prerequisites": [
+          "Working OAuth flow"
+        ],
+        "responsibleParty": "both",
+        "agentActionStatus": "not_attempted",
+        "agentActionNote": "Based on reading docs and forum snippets only.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R27",
+          "R28",
+          "R14",
+          "R1"
+        ],
+        "blockers": [
+          {
+            "title": "Admin plan requirements unclear",
+            "resolution": "Third-party sources conflict on which plans have the admin Apps tab. Ask Asana or test with an Enterprise workspace."
+          }
+        ]
+      }
+    ],
+    "oauthConfiguration": {
+      "authorizationEndpoint": {
+        "value": "https://app.asana.com/-/oauth_authorize",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1"
+        ]
+      },
+      "tokenEndpoint": {
+        "value": "https://app.asana.com/-/oauth_token",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1"
+        ]
+      },
+      "supportedFlows": [
+        {
+          "value": "OAuth 2.0 authorization code grant",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1"
+          ]
+        },
+        {
+          "value": "Refresh token grant (grant_type=refresh_token)",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1"
+          ]
+        },
+        {
+          "value": "OpenID Connect (id_token response types). Details unconfirmed, as the OIDC page was only seen as a search result.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1",
+            "R2"
+          ]
+        }
+      ],
+      "pkce": {
+        "value": "Supported via code_challenge with code_challenge_method=S256 and code_verifier at token exchange. Mandatory for localhost, 127.0.0.1 and native URN redirects, optional otherwise. The docs still say to send client_secret.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1"
+        ]
+      },
+      "refreshTokenSupport": {
+        "value": "A long-lived refresh token is returned. It can be exchanged for new access tokens without user involvement while the user keeps the app authorized. Revocation takes the refresh token only. Rotation behavior is unconfirmed.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1"
+        ]
+      },
+      "tokenExpiry": {
+        "value": "Access token lasts 1 hour (expires_in 3600). Refresh token lifetime is not stated in the pages read.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R1"
+        ]
+      },
+      "redirectUriRules": [
+        {
+          "value": "Non-native apps must register an https redirect URL. Native and CLI apps should use urn:ietf:wg:oauth:2.0:oob.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1"
+          ]
+        },
+        {
+          "value": "redirect_uri must match the registered URL. If client_id or redirect_uri is wrong, the user sees a plain-text error instead of a redirect. Strict exact matching of trailing slashes and query strings is unconfirmed, though a third-party source says it must match exactly.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1",
+            "R13"
+          ]
+        },
+        {
+          "value": "Contradiction: the official page says http is not allowed at registration and suggests stunnel or a self-signed certificate for development. One older third-party doc registers http://localhost:33333. Treat http localhost as unconfirmed.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1",
+            "R18"
+          ]
+        },
+        {
+          "value": "The console appears to allow multiple redirect URLs via an 'Add redirect URL' button. The maximum and wildcard support are unconfirmed.",
+          "evidenceStatus": "secondary",
+          "sourceIds": [
+            "R12"
+          ]
+        }
+      ],
+      "clientCredentialNotes": [
+        "Client ID and client secret appear on the app's OAuth tab in the developer console, and the secret can be reset there.",
+        "Store the secret server-side in a vault. Never put it in client code, chat or source control.",
+        "Tokens are opaque. Do not parse them.",
+        "Personal access tokens and service account tokens are limited to your own organization, so they do not suit multi-tenant use (per discovery notes, not re-verified here)."
+      ],
+      "scopes": [
+        {
+          "value": "default",
+          "description": "Used when no scope is sent. Works only if the app was registered with Full permissions.",
+          "sensitivity": "unknown",
+          "approvalImpact": "Unconfirmed. Prefer specific scopes.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1"
+          ]
+        },
+        {
+          "value": "tasks:read",
+          "description": "Read tasks. Example scope from the OAuth guide.",
+          "sensitivity": "unknown",
+          "approvalImpact": "Unconfirmed.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1"
+          ]
+        },
+        {
+          "value": "tasks:write",
+          "description": "Write tasks. Does not imply tasks:read.",
+          "sensitivity": "unknown",
+          "approvalImpact": "Unconfirmed.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1"
+          ]
+        },
+        {
+          "value": "tasks:delete",
+          "description": "Delete tasks.",
+          "sensitivity": "unknown",
+          "approvalImpact": "Unconfirmed.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1"
+          ]
+        },
+        {
+          "value": "projects:read",
+          "description": "Read projects.",
+          "sensitivity": "unknown",
+          "approvalImpact": "Unconfirmed.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1"
+          ]
+        },
+        {
+          "value": "projects:write",
+          "description": "Write projects.",
+          "sensitivity": "unknown",
+          "approvalImpact": "Unconfirmed.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1"
+          ]
+        },
+        {
+          "value": "users:read",
+          "description": "Read users. Also needed when opt_fields reads related user fields such as assignee.email, otherwise the call returns 403.",
+          "sensitivity": "unknown",
+          "approvalImpact": "Unconfirmed.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1"
+          ]
+        }
+      ]
+    },
+    "approval": {
+      "approvalTypes": [
+        {
+          "type": "provider_verification",
+          "name": "Asana review for 'Any workspace' distribution",
+          "requirement": "unknown",
+          "when": "When the app is shared to Any workspace so users outside your own organization can authorize it",
+          "description": "Asana's docs contradict each other. The Publish page (fetched in full) says review is needed to make the app available to users in any Asana workspace beyond your own organization or development environment. Other pages say that selecting 'Any workspace' lets users authorize if they have the authorization URL, and that review is not required to obtain a token. Whether Asana enforces review before external tenants can authorize is unconfirmed.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R20",
+            "R27",
+            "R23"
+          ]
+        },
+        {
+          "type": "marketplace_review",
+          "name": "Asana App Directory listing review",
+          "requirement": "conditional",
+          "when": "Only if you want to be listed in the App Directory. All directory submissions must be shared to Any workspace.",
+          "description": "Asana strongly recommends listing for sharing with the community. Listing is submitted through Developer Console > Submit for review. Once submitted the app is no longer editable. An email is sent on a pass, then you click Publish app. This review is separate from OAuth app registration and from end-user consent.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R20",
+            "R27"
+          ]
+        },
+        {
+          "type": "workspace_admin",
+          "name": "Workspace/organization admin app approval or blocking",
+          "requirement": "conditional",
+          "when": "When a customer's Asana admin manages apps, which is common in Enterprise organizations, or blocks the app or API",
+          "description": "Admins in many Enterprise organizations manage which apps can be used and review the app listing details page to decide whether to approve or block. A block prevents authorization between users in that workspace and the app. Asana announced workspace-specific blocking, where the consent screen indicates where the app is blocked and links to an approval request. Whether that feature has fully shipped is unconfirmed. Plan tiers that expose admin app controls are unconfirmed, because third-party sources conflict.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R27",
+            "R32",
+            "R28",
+            "R31",
+            "R33"
+          ]
+        },
+        {
+          "type": "other",
+          "name": "End-user consent",
+          "requirement": "required",
+          "when": "Each end user authorizing the app",
+          "description": "Each end user sees a consent screen and must click Allow. The app must also be available in the user's workspace for that user to authorize it.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R1"
+          ]
+        },
+        {
+          "type": "security_assessment",
+          "name": "Security review / security checklist",
+          "requirement": "conditional",
+          "when": "Only for apps that use app components",
+          "description": "Apps with app components get a security review. A REST-only OAuth agent does not appear to need it. No security assessment for REST-only OAuth apps was found in the pages read, and this is unconfirmed.",
+          "evidenceStatus": "unverified",
+          "sourceIds": [
+            "R22"
+          ]
+        }
+      ],
+      "noReviewCases": [
+        {
+          "value": "An internal tool or test integration can use an OAuth app without review.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R20"
+          ]
+        },
+        {
+          "value": "Sharing with specific workspaces you belong to: only users in a specified domain can authorize. The forum post says no review is needed, but it is old (about 1,336 days).",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R23"
+          ]
+        },
+        {
+          "value": "Obtaining a token does not require submitting the app for review (per the Publish page). This conflicts with the same page's statement about Any workspace distribution.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R20"
+          ]
+        }
+      ],
+      "submissionMaterials": [
+        {
+          "value": "App icon, app images, short description, and a long description of at least 250 characters",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R20"
+          ]
+        },
+        {
+          "value": "OAuth redirect URL",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R20"
+          ]
+        },
+        {
+          "value": "Company information, support page URL and privacy policy URL",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R20"
+          ]
+        },
+        {
+          "value": "Optional: setup instructions and a screencast link",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R20"
+          ]
+        },
+        {
+          "value": "Interactive pre-flight checklist completed in the developer console. The app listing guidelines page (https://developers.asana.com/docs/app-listing-guidelines) was not fetched.",
+          "evidenceStatus": "documented",
+          "sourceIds": [
+            "R20"
+          ]
+        }
+      ],
+      "reviewStages": [
+        "Set distribution to Any workspace (prerequisite for directory submission)",
+        "Developer Console > Submit for review, then complete the pre-flight checklist",
+        "Asana QA of icon, description, name, images, and company, landing, support and privacy URLs",
+        "Email notification if the app passes",
+        "Developer clicks Publish app (published apps cannot be edited; duplicate and resubmit to change)"
+      ],
+      "publishedTimeline": {
+        "value": "Asana aims for an initial response within one week. Complex apps and app-component apps may take longer. This is not a guarantee.",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R20"
+        ]
+      },
+      "estimatedTimeline": {
+        "min": 1,
+        "max": 3,
+        "unit": "weeks",
+        "assumptions": [
+          "Based on Asana's 'initial response within one week' target, with a guessed allowance for one or two rounds of requested changes",
+          "Assumes a REST-only OAuth app without app components",
+          "Assumes the listing assets, privacy policy and support page are ready before submission",
+          "Excludes any time needed to get answers from Asana on whether unreviewed Any workspace distribution works for external tenants",
+          "Excludes enterprise admin approval waits, which are controlled by each customer"
+        ],
+        "evidenceStatus": "estimated",
+        "sourceIds": [
+          "R20"
+        ],
+        "note": "Only the one-week initial-response target is official. The upper bound is my estimate and Asana does not guarantee any review duration."
+      },
+      "rejectionRisks": [
+        {
+          "risk": "Incomplete or broken listing: missing or broken landing, support or privacy URLs, or a thin description. Asana publishes no official rejection-reason list, so this is inferred from the QA checklist.",
+          "mitigation": "Complete every required field, check all URLs resolve, and read the app listing guidelines before submitting.",
+          "sourceIds": [
+            "R20"
+          ]
+        },
+        {
+          "risk": "App or company name that does not accurately represent the company",
+          "mitigation": "Use a name that matches your company and the company information you supply.",
+          "sourceIds": [
+            "R20"
+          ]
+        },
+        {
+          "risk": "Enterprise admins block or have not yet approved the app",
+          "mitigation": "Fill in the listing details even if you never publish, because admins use them to decide. Add an in-product message that tells blocked tenants to ask their Asana admin to approve the app.",
+          "sourceIds": [
+            "R27",
+            "R28"
+          ]
+        },
+        {
+          "risk": "Requesting scopes not registered in the console causes a forbidden_scopes error (official). A low-authority repo note says Asana refuses unregistered scopes.",
+          "mitigation": "Register the minimum scopes you need in the console and send only a subset of them at authorization.",
+          "sourceIds": [
+            "R1",
+            "R25"
+          ]
+        }
+      ]
+    },
+    "readinessTimeline": [
+      {
+        "milestone": "developer_account",
+        "label": "Asana account and developer console access",
+        "gate": "self_paced",
+        "estimate": "About 5–15 minutes if you already have an Asana account (estimate). Plan requirements are unconfirmed."
+      },
+      {
+        "milestone": "app_registered",
+        "label": "OAuth app created with redirect URL and scopes",
+        "gate": "self_paced",
+        "estimate": "About 15–45 minutes of hands-on time (estimate), assuming scopes are already chosen."
+      },
+      {
+        "milestone": "test_connection",
+        "label": "First successful authorization and token refresh",
+        "gate": "self_paced",
+        "estimate": "About 0.5–2 days of engineering (estimate). The app is private to the developer by default, so no Asana approval is documented for this step."
+      },
+      {
+        "milestone": "internal_testing",
+        "label": "Testing in your own workspace or a sandbox",
+        "gate": "immediate",
+        "estimate": "Documented as allowed without review. Duration depends on your test plan."
+      },
+      {
+        "milestone": "verification_submitted",
+        "label": "Submit for App Directory review (listing details complete)",
+        "gate": "self_paced",
+        "estimate": "About 0.5–1 day to prepare listing assets (estimate). Distribution must be Any workspace first."
+      },
+      {
+        "milestone": "provider_approval",
+        "label": "Asana review of the submitted app",
+        "gate": "external_approval",
+        "estimate": "Asana aims for an initial response within about one week, and complex apps may take longer. This is not a guarantee. Whether review is required before external tenants can authorize is contradictory in the docs and unconfirmed. No approval is implied."
+      },
+      {
+        "milestone": "production_ready",
+        "label": "Public multi-tenant launch",
+        "gate": "external_approval",
+        "estimate": "Roughly 1–3 weeks or more end to end if review is pursued (estimate, assuming one review round). Individual end-user consent and possible Enterprise admin blocks remain per-tenant dependencies."
+      }
+    ],
+    "blockers": [
+      {
+        "id": "B1",
+        "title": "Unclear whether review gates 'Any workspace' for external users",
+        "description": "Asana's docs contradict each other on whether review is required before arbitrary external tenants can authorize a public app. The Publish page says review is needed for availability beyond your own organization. The Share page and a forum post say Any workspace lets anyone with the authorization URL install the app.",
+        "whenItOccurs": "At public launch, when the first external tenant outside your organization tries to authorize",
+        "impact": "high",
+        "resolution": "Ask Asana on the developer forum (https://forum.asana.com/c/developersapi/24) whether an unreviewed Any workspace app works for arbitrary external tenants. Submit the app for review in parallel. This has not been tested.",
+        "responsible": "Developer, then Asana",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R20",
+          "R27",
+          "R23"
+        ],
+        "resolutionTested": false
+      },
+      {
+        "id": "B2",
+        "title": "Customer workspace admins may block the app",
+        "description": "In many Enterprise organizations, admins control which apps can be used. A block prevents users in that workspace from authorizing the app.",
+        "whenItOccurs": "When an end user in a managed workspace tries to authorize",
+        "impact": "medium",
+        "resolution": "Complete the listing details, build an in-product message for blocked tenants, and ask the customer's Asana admin to approve the app.",
+        "responsible": "Workspace admin (customer)",
+        "evidenceStatus": "documented",
+        "sourceIds": [
+          "R27",
+          "R32",
+          "R28"
+        ],
+        "resolutionTested": false
+      },
+      {
+        "id": "B3",
+        "title": "Scopes not chosen and scope list not retrieved",
+        "description": "The requested permissions were not specified, and the official scope list (https://developers.asana.com/docs/oauth-scopes) was not fetched. Least-privilege scope selection cannot be completed yet.",
+        "whenItOccurs": "When registering the app in the developer console",
+        "impact": "medium",
+        "resolution": "Fetch the scopes page, map the agent's actions to the minimum scopes, and register only those.",
+        "responsible": "Developer",
+        "evidenceStatus": "unverified",
+        "sourceIds": [
+          "R1"
+        ],
+        "resolutionTested": false
+      },
+      {
+        "id": "B4",
+        "title": "Console access, API Terms acceptance and secret handling need a human",
+        "description": "Creating the app requires a signed-in Asana account. The agent cannot log in, register the app or accept terms. The client secret must be stored directly in a secret manager.",
+        "whenItOccurs": "At app registration",
+        "impact": "medium",
+        "resolution": "A developer signs in at https://app.asana.com/0/my-apps, creates the app, accepts the API Terms and stores the secret in a vault, not in chat.",
+        "responsible": "Developer",
+        "evidenceStatus": "blocked",
+        "sourceIds": [
+          "R1"
+        ],
+        "resolutionTested": false
+      },
+      {
+        "id": "B5",
+        "title": "Plan, pricing and rate-limit requirements unknown",
+        "description": "Official pricing and rate limits were not retrieved. A third-party issue claims 150 requests per minute on free plans and 1,500 on paid, which is unconfirmed.",
+        "whenItOccurs": "When planning production capacity",
+        "impact": "low",
+        "resolution": "Fetch https://developers.asana.com/docs/rate-limits and Asana's pricing page.",
+        "responsible": "Developer",
+        "evidenceStatus": "secondary",
+        "sourceIds": [
+          "R24"
+        ],
+        "resolutionTested": false
+      }
+    ],
+    "humanHandoffs": [
+      {
+        "task": "Create the OAuth app in the Asana developer console",
+        "agentCanDo": "Read the documentation and tell the developer which steps to follow",
+        "agentDid": "Read the official OAuth page and ran one HTTP probe of https://developers.asana.com/docs (HTTP 200, redirected to the overview page). Did not log in or create an app.",
+        "humanNeeded": true,
+        "nextAction": "Sign in to Asana, open https://app.asana.com/0/my-apps, select Create new app, accept the API Terms, and store the client ID and secret in a secret manager."
+      },
+      {
+        "task": "Choose and register scopes",
+        "agentCanDo": "Map the agent's intended actions to scopes once the scope list is fetched",
+        "agentDid": "Nothing beyond reading the OAuth page's description of the scope model. The scope list was not retrieved.",
+        "humanNeeded": true,
+        "nextAction": "Decide which actions the agent needs, then register the minimum scopes in the console."
+      },
+      {
+        "task": "Set distribution to Any workspace",
+        "agentCanDo": "Explain the setting",
+        "agentDid": "Nothing. This requires a console login.",
+        "humanNeeded": true,
+        "nextAction": "In Developer Console > Manage distribution, choose Any workspace."
+      },
+      {
+        "task": "Resolve the review-gating contradiction with Asana",
+        "agentCanDo": "Draft the forum question",
+        "agentDid": "Nothing. No post was made.",
+        "humanNeeded": true,
+        "nextAction": "Post the question in the Asana developer forum and track the answer."
+      },
+      {
+        "task": "Submit the app for directory review (optional)",
+        "agentCanDo": "List the required materials and the review stages",
+        "agentDid": "Read the Publish your app page. Submitted nothing.",
+        "humanNeeded": true,
+        "nextAction": "Prepare the assets, privacy policy and support page. Read the app listing guidelines. Then use Submit for review in the console."
+      },
+      {
+        "task": "Handle admin blocks and per-user consent",
+        "agentCanDo": "Suggest wording for blocked-tenant error messages",
+        "agentDid": "Nothing.",
+        "humanNeeded": true,
+        "nextAction": "Implement UX for the forbidden_scopes error, the 'not available to your workspace' error and admin-block messages. Each end user clicks Allow."
+      }
+    ],
+    "investigationResults": [
+      {
+        "action": "Open developer documentation",
+        "url": "https://developers.asana.com/docs",
+        "method": "http_probe",
+        "status": "success",
+        "observation": "HTTP 200. Redirected 1× to https://developers.asana.com/docs/overview. Page title: \"Build an app with Asana\". Publicly accessible.",
+        "humanAction": null,
+        "timestamp": "2026-12-04T18:06:40.818Z"
+      }
+    ],
+    "corrections": [
+      {
+        "original": "Developer console URL not confirmed by official sources; a third-party source gives https://app.asana.com/0/developer-console.",
+        "corrected": "The official OAuth guide links the developer console as https://app.asana.com/0/my-apps.",
+        "reason": "The OAuth page was fetched in full and names this URL, which resolves the earlier uncertainty.",
+        "sourceIds": [
+          "R1"
+        ]
+      },
+      {
+        "original": "Whether App Directory review is needed for public OAuth distribution is unconfirmed.",
+        "corrected": "Asana's docs conflict. The Publish page says review is needed to make the app available in any workspace beyond your own organization. The Share page says Any workspace lets users authorize with the link. Directory listing itself is optional for obtaining a token.",
+        "reason": "The Publish page was fetched in full, which gives more detail on the conflict.",
+        "sourceIds": [
+          "R20",
+          "R27"
+        ]
+      },
+      {
+        "original": "Admin-approval requirements for workspaces were not retrieved.",
+        "corrected": "Official pages say Enterprise admins in many organizations manage app approval and blocking. Workspace-specific blocking was announced, but plan tiers and the shipping status remain unconfirmed.",
+        "reason": "Later research retrieved Asana forum and documentation snippets on admin control.",
+        "sourceIds": [
+          "R27",
+          "R32",
+          "R28"
+        ]
+      }
+    ],
+    "uncertainties": [
+      {
+        "topic": "Review enforcement for Any workspace",
+        "detail": "The Publish page and the Share page conflict, and the forum post supporting no-review is about 1,336 days old.",
+        "howToResolve": "Ask on the Asana developer forum and submit for review in parallel."
+      },
+      {
+        "topic": "Review timeline beyond first response",
+        "detail": "Only the one-week initial-response target is published. Time for rounds of changes is unknown.",
+        "howToResolve": "Track the actual review after submission. Read the app listing guidelines."
+      },
+      {
+        "topic": "Admin controls and plan tiers",
+        "detail": "Third-party sources conflict on whether the admin Apps tab needs Enterprise or is available from Starter. Whether workspace-specific blocking has shipped is unconfirmed.",
+        "howToResolve": "Check Asana's official admin documentation or ask Asana support."
+      },
+      {
+        "topic": "Scopes and scope restrictions",
+        "detail": "The official scope list was not fetched, so sensitive or restricted scopes are unknown.",
+        "howToResolve": "Fetch https://developers.asana.com/docs/oauth-scopes."
+      },
+      {
+        "topic": "Pricing, plan requirements and rate limits",
+        "detail": "No official pricing was retrieved. Rate-limit numbers come from a third-party issue.",
+        "howToResolve": "Fetch https://developers.asana.com/docs/rate-limits and Asana's pricing page."
+      },
+      {
+        "topic": "Review cost and security assessment",
+        "detail": "No fee, domain verification or security assessment for REST-only OAuth apps was found, but not every page was fetched.",
+        "howToResolve": "Read the app listing guidelines and confirm with Asana through the forum."
+      },
+      {
+        "topic": "Composio managed OAuth app status",
+        "detail": "Composio lists managed OAuth for Asana, but whether its app is directory-listed or set to Any workspace, and which scopes it requests, is unknown.",
+        "howToResolve": "Ask Composio, or use your own Asana app credentials in a Composio auth config."
+      },
+      {
+        "topic": "Evidence base",
+        "detail": "Most findings come from search-result snippets rather than full-page fetches. Only the OAuth, Publish your app and Composio pages were fully fetched. Nothing in this guide shows that any app is approved.",
+        "howToResolve": "Fetch the remaining official pages (scopes, share your app, rate limits, app listing guidelines)."
+      },
+      {
+        "topic": "Discovery",
+        "detail": "Official marketing website was not retrieved; probably asana.com but unconfirmed.",
+        "howToResolve": "Confirm in the provider's official documentation."
+      },
+      {
+        "topic": "Discovery",
+        "detail": "Developer console URL not confirmed by official sources; a third-party source (Stitchflow) gives https://app.asana.com/0/developer-console.",
+        "howToResolve": "Confirm in the provider's official documentation."
+      },
+      {
+        "topic": "Discovery",
+        "detail": "Findings come from search-result excerpts, not full-page fetches, because the OAuth page fetch was rejected.",
+        "howToResolve": "Confirm in the provider's official documentation."
+      },
+      {
+        "topic": "Discovery",
+        "detail": "Scope list, rate limits, and pricing were not retrieved.",
+        "howToResolve": "Confirm in the provider's official documentation."
+      },
+      {
+        "topic": "Discovery",
+        "detail": "Whether App Directory review is needed for public OAuth distribution is unconfirmed.",
+        "howToResolve": "Confirm in the provider's official documentation."
+      },
+      {
+        "topic": "Discovery",
+        "detail": "Admin-approval requirements for workspaces were not retrieved.",
+        "howToResolve": "Confirm in the provider's official documentation."
+      },
+      {
+        "topic": "Discovery",
+        "detail": "Service account details and plan requirements were not retrieved.",
+        "howToResolve": "Confirm in the provider's official documentation."
+      },
+      {
+        "topic": "Discovery",
+        "detail": "Static API key support is unknown, not confirmed absent.",
+        "howToResolve": "Confirm in the provider's official documentation."
+      },
+      {
+        "topic": "Discovery",
+        "detail": "Identification is a reasonable inference; alternative products named Asana were not searched exhaustively.",
+        "howToResolve": "Confirm in the provider's official documentation."
+      }
+    ],
+    "sources": [
+      {
+        "id": "R1",
+        "title": "OAuth",
+        "url": "https://developers.asana.com/docs/oauth",
+        "sourceType": "official_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "(paraphrase) Authorization code grant with authorize, token and revoke endpoints under app.asana.com/-/. Access tokens last 1 hour and refresh tokens are available. Scopes are <resource>:<action> and not inherited. Apps are created in the console at https://app.asana.com/0/my-apps."
+      },
+      {
+        "id": "R10",
+        "title": "Asana integration - AWS Quick",
+        "url": "https://docs.aws.amazon.com/quick/latest/userguide/asana-integration.html",
+        "sourceType": "secondary",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Third-party doc indicating an Asana account with developer console access is needed to create an OAuth app."
+      },
+      {
+        "id": "R11",
+        "title": "Build an app with Asana",
+        "url": "https://developers.asana.com/docs/overview",
+        "sourceType": "official_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Apps are private by default. Distribution is changed under Manage distribution, and Any workspace lets anyone with the redirect URL authorize. Testing is possible in an existing workspace, a free account or a developer sandbox."
+      },
+      {
+        "id": "R19",
+        "title": "Asana - Composio Toolkit | Composio",
+        "url": "https://docs.composio.dev/toolkits/asana",
+        "sourceType": "composio_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "(paraphrase) Composio-managed OAuth available."
+      },
+      {
+        "id": "R20",
+        "title": "Publish your app",
+        "url": "https://developers.asana.com/docs/publish-your-app",
+        "sourceType": "official_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "(paraphrase) An internal tool or test integration can use an OAuth app without review. Review is needed to make the app available to users in any Asana workspace beyond your own organization, or to list it in the directory. Asana aims for an initial response within one week. A privacy policy URL, support URL and company information are required."
+      },
+      {
+        "id": "R22",
+        "title": "App components",
+        "url": "https://developers.asana.com/docs/app-components",
+        "sourceType": "official_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Apps with app components also go through a security review and checklist."
+      },
+      {
+        "id": "R23",
+        "title": "New options for sharing your OAuth app - Developers & API - Asana Forum",
+        "url": "https://forum.asana.com/t/new-options-for-sharing-your-oauth-app/393131",
+        "sourceType": "official_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Any workspace lets any Asana user install the app if they have the link. The post is old."
+      },
+      {
+        "id": "R24",
+        "title": "[Productivity and Project Management] Asana: admin approval before toolkit can ship · Issue #31 · PratyushMishra-2nd/composio-takehome · GitHub",
+        "url": "https://github.com/PratyushMishra-2nd/composio-takehome/issues/31",
+        "sourceType": "secondary",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Third-party issue claiming free domains get 150 req/min versus 1,500/min on paid. Unverified against official rate limits."
+      },
+      {
+        "id": "R27",
+        "title": "Share your app",
+        "url": "https://developers.asana.com/docs/share-your-app",
+        "sourceType": "official_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Selecting Any workspace lets users from any Asana workspace authorize the app if they have the authorization URL. All apps submitted for the directory must be shared to Any workspace. In many Enterprise organizations, admins manage which apps can be used."
+      },
+      {
+        "id": "R28",
+        "title": "[ Upcoming ] Workspace-specific app and API blocking - Changelog - Asana Community",
+        "url": "https://forum.asana.com/t/upcoming-workspace-specific-app-and-api-blocking/754962",
+        "sourceType": "official_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "The consent screen indicates where the app is blocked and links to an approval request. Whether this has fully shipped is unconfirmed."
+      },
+      {
+        "id": "R31",
+        "title": "Asana Admin Console & Access Permissions Management",
+        "url": "https://cirface.com/blog/asana-admin-console",
+        "sourceType": "secondary",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Third-party claim that the admin Apps tab is Enterprise+ only."
+      },
+      {
+        "id": "R33",
+        "title": "Asana Security: SAML, Guests, Apps, Tokens and Audit Logs",
+        "url": "https://nhimg.org/asana-security-guide",
+        "sourceType": "secondary",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Third-party claim that super admins on Starter and above can manage apps and switch to Require app approval. Conflicts with other third-party sources."
+      },
+      {
+        "id": "R8",
+        "title": "Asana User Management API Guide",
+        "url": "https://www.stitchflow.com/user-management/asana/api",
+        "sourceType": "secondary",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Third-party guide referenced for PAT and service account token context (details not independently verified)."
+      },
+      {
+        "id": "R14",
+        "title": "Integrating with Asana's MCP Server",
+        "url": "https://developers.asana.com/docs/integrating-with-asanas-mcp-server",
+        "sourceType": "official_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "If no specific workspaces are selected, users see 'This app is not available to your Asana workspace or organization' (search snippet)."
+      },
+      {
+        "id": "R17",
+        "title": "Asana OAuth App",
+        "url": "https://help.unleash.so/docs/asana-oauth-app",
+        "sourceType": "secondary",
+        "accessedAt": "2026-12-04",
+        "excerpt": "2024 third-party snippet: the create-app form asks for an app name and purpose plus a checkbox to agree to the Asana API Terms (possibly outdated)."
+      },
+      {
+        "id": "R21",
+        "title": "Update your app",
+        "url": "https://developers.asana.com/docs/update-your-app",
+        "sourceType": "official_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "A published app cannot be edited; duplicate the app and resubmit it for review."
+      },
+      {
+        "id": "R32",
+        "title": "Authorize integration for specific workspaces - Developers & API - Asana Forum",
+        "url": "https://forum.asana.com/t/authorize-integration-for-specific-workspaces/155493",
+        "sourceType": "official_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Asana staff: a block prevents authorization between users in that workspace and the app (thread about 1,739 days old)."
+      },
+      {
+        "id": "R2",
+        "title": "OpenID Connect",
+        "url": "https://developers.asana.com/docs/openid-connect",
+        "sourceType": "official_docs",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Search result only. The OIDC page was not fetched, so details are unconfirmed."
+      },
+      {
+        "id": "R12",
+        "title": "Steps in Asana",
+        "url": "https://developers.make.com/white-label-documentation/install-and-configure-apps/asana-oauth-credentials/steps-in-asana",
+        "sourceType": "secondary",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Third-party guide that shows a '+ Add redirect URL' button in the Asana console."
+      },
+      {
+        "id": "R13",
+        "title": "Asana",
+        "url": "https://docs.natoma.ai/apps/asana",
+        "sourceType": "secondary",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Third-party doc stating the redirect URI must match exactly."
+      },
+      {
+        "id": "R18",
+        "title": "Asana",
+        "url": "https://docs.appstrategy.com/apprules-r-documentation/platform/platform-features/system-settings/data-sources/connection-settings/collaboration/asana",
+        "sourceType": "secondary",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Older third-party doc registering http://localhost:33333 as a redirect URL, which conflicts with the official page."
+      },
+      {
+        "id": "R25",
+        "title": "Prepare the Pipedrive Marketplace and Asana App Directory submissions by duongnq2798 · Pull Request #371 · duongnq2798/vestiarion · GitHub",
+        "url": "https://github.com/duongnq2798/vestiarion/pull/371",
+        "sourceType": "secondary",
+        "accessedAt": "2026-12-04",
+        "excerpt": "Low-authority repo note that Asana refuses scopes not registered in the console."
+      }
+    ],
+    "lastVerifiedAt": "2026-12-04T18:07:29.002Z",
+    "generatedBy": "ai_pipeline",
+    "computed": {
+      "difficultyScore": 45,
+      "difficultyLabel": "Moderate",
+      "difficultyComplete": true,
+      "partialScore": null,
+      "evidenceCoverage": 77.4,
+      "evidenceCounts": {
+        "blocked": 3,
+        "secondary": 8,
+        "documented": 48,
+        "unverified": 3
+      }
+    }
+  }
+}

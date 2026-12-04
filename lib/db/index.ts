@@ -13,13 +13,26 @@ export class DatabaseNotConfiguredError extends Error {
 export function getPool(): Pool {
   if (!process.env.DATABASE_URL) throw new DatabaseNotConfiguredError();
   if (!globalThis.__oauthNavPool) {
+    const ssl = process.env.DATABASE_SSL === "true";
     globalThis.__oauthNavPool = new Pool({
-      connectionString: process.env.DATABASE_URL,
-      ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+      // With DATABASE_SSL, TLS is configured below; drop any sslmode in the URL (pg would otherwise override it).
+      connectionString: ssl ? stripSslMode(process.env.DATABASE_URL) : process.env.DATABASE_URL,
+      ssl: ssl ? { rejectUnauthorized: false } : undefined,
       max: 5,
+      idleTimeoutMillis: 10_000,
     });
   }
   return globalThis.__oauthNavPool;
+}
+
+export function stripSslMode(url: string) {
+  try {
+    const u = new URL(url);
+    u.searchParams.delete("sslmode");
+    return u.toString();
+  } catch {
+    return url;
+  }
 }
 
 export async function query<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {

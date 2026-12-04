@@ -42,6 +42,32 @@ The product therefore:
 - **Provider abstraction.** The pipeline depends on a `ResearchProvider` interface. Anthropic (Claude with server-side web search and fetch) is the implementation; another LLM plus a search service can be swapped in.
 - **Investigation is honest about its limits.** Serverless hosting can't run a browser, so production uses SSRF-guarded HTTP probes. Playwright runs locally for the seeded guides. Neither ever signs in or submits anything.
 
+## Why hand-researched and AI-generated guides are labelled differently
+The two kinds of guide are checked differently:
+- **Hand-researched guides** had their sources cross-checked and their entry points tested in a browser.
+- **AI-generated guides** have every citation checked by code against what the run retrieved, but no human has reviewed them.
+
+Code proves **retrieval**, not **support**. The manual audit of 25 AI-generated claims found 0 false claims but 1 understatement (`evidence-audit.md`). Showing a badge, a notice and a link to the full research log lets the reader decide how much to trust the guide, without hiding the AI guides or over-selling them.
+
+## Why published versions are immutable
+A shared link must keep meaning the same thing. Corrections ship as a new version (refresh): the old URL keeps working and points to the latest. The Linear refresh-token understatement is handled that way, not by editing v2 in place.
+
+## Why Opus 5.5 stays the default model
+A same-day benchmark on Asana showed:
+- **Sonnet 5.5** was 66% cheaper and 45% faster, with the same difficulty score and correct key facts.
+- **But** it fetched half as many official pages, and its evidence coverage dropped from 89% to 77%.
+
+Evidence depth is the product's promise, so Opus stays the default. Sonnet is one environment variable away for review-backed batch work (`PERFORMANCE.md`).
+
+## Why spending is capped in several layers
+Live research costs about $2.5–2.8 per run, and the endpoints are public. Rate limits per IP are easy to get around, so the guard is layered:
+- Per-IP hourly limit.
+- Global daily run cap.
+- Daily spend budget, checked before every paid stage.
+- Retry cap and refresh cooldown.
+- De-duplication of identical in-flight requests.
+- A provider-side spend limit.
+
 ## What was excluded, and why
 - **Automated registration and submission.** These have external consequences and need the developer's identity and legal acceptance. The product's job is to make the human step obvious, not to perform it.
 - **Token management and an OAuth proxy.** That is Composio's managed-auth territory. The guide recommends it where we've verified availability.

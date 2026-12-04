@@ -9,9 +9,25 @@ import {
   type ResearchResult,
   type RetrievedSource,
   type ToolCallLog,
+  type Usage,
+  addUsage,
 } from "./provider";
 
-const MODEL = process.env.RESEARCH_MODEL || "claude-opus-5-5";
+const DEFAULT_MODEL = process.env.RESEARCH_MODEL || "claude-opus-5-5";
+
+/** Map the API's usage object (incl. cache and server-tool counters) to our Usage. */
+function apiUsage(u: Anthropic.Beta.BetaUsage): Usage {
+  return {
+    inputTokens: u.input_tokens,
+    outputTokens: u.output_tokens,
+    cacheReadTokens: u.cache_read_input_tokens ?? 0,
+    cacheWriteTokens: u.cache_creation_input_tokens ?? 0,
+    webSearchRequests: u.server_tool_use?.web_search_requests ?? 0,
+    webFetchRequests: u.server_tool_use?.web_fetch_requests ?? 0,
+    apiCalls: 1,
+  };
+}
+const emptyUsage = (): Usage => ({ inputTokens: 0, outputTokens: 0 });
 const FETCH_TEXT_LIMIT = 40_000;
 const MAX_PAUSE_RESUMES = 4;
 
@@ -30,10 +46,13 @@ function mapError(e: unknown): never {
 }
 
 export class AnthropicResearchProvider implements ResearchProvider {
-  readonly name = `anthropic:${MODEL}`;
+  readonly name: string;
   private client: Anthropic;
+  private model: string;
 
-  constructor() {
+  constructor(opts: { model?: string } = {}) {
+    this.model = opts.model ?? DEFAULT_MODEL;
+    this.name = `anthropic:${this.model}`;
     if (!process.env.ANTHROPIC_API_KEY) throw new ResearchConfigError("ANTHROPIC_API_KEY is not configured");
     this.client = new Anthropic({ timeout: 280_000, maxRetries: 1 });
   }
@@ -62,14 +81,14 @@ export class AnthropicResearchProvider implements ResearchProvider {
     const toolCalls: ToolCallLog[] = [];
     const pending = new Map<string, ToolCallLog>();
     const textParts: string[] = [];
-    const usage = { inputTokens: 0, outputTokens: 0 };
+    const usage = emptyUsage();
 
     for (let turn = 0; turn <= MAX_PAUSE_RESUMES; turn++) {
       let msg: Anthropic.Beta.BetaMessage;
       try {
         msg = await this.client.beta.messages
           .stream({
-            model: MODEL,
+            model: this.model,
             max_tokens: 16_000,
             betas: ["server-side-fallback-2026-07-01"],
             fallbacks: "default",
@@ -83,8 +102,7 @@ export class AnthropicResearchProvider implements ResearchProvider {
       } catch (e) {
         mapError(e);
       }
-      usage.inputTokens += msg.usage.input_tokens;
-      usage.outputTokens += msg.usage.output_tokens;
+      addUsage(usage, apiUsage(msg.usage));
       if (msg.stop_reason === "refusal")
         throw new ResearchProviderError("The model declined this research request.", false);
 
@@ -144,7 +162,7 @@ export class AnthropicResearchProvider implements ResearchProvider {
     try {
       msg = await this.client.beta.messages
         .stream({
-          model: MODEL,
+          model: this.model,
           max_tokens: args.maxTokens ?? 32_000,
           betas: ["server-side-fallback-2026-07-01"],
           fallbacks: "default",
@@ -166,26 +184,26 @@ export class AnthropicResearchProvider implements ResearchProvider {
       throw new ResearchProviderError("Structured output was truncated (max_tokens). Retry; the run will resume from this stage.", true);
     const parsed = msg.parsed_output as z.infer<S> | null;
     if (!parsed) throw new ResearchProviderError("The model returned output that did not match the schema.", true);
-    return { data: parsed, usage: { inputTokens: msg.usage.input_tokens, outputTokens: msg.usage.output_tokens } };
+    return { data: parsed, usage: apiUsage(msg.usage) };
   }
 
   /** Plain-JSON extraction validated with Zod, with one repair round. Used only when constrained decoding is rejected. */
   private async extractJson<S extends z.ZodType>(args: { system: string; prompt: string; schema: S; maxTokens?: number }): Promise<{
     data: z.infer<S>;
-    usage: { inputTokens: number; outputTokens: number };
+    usage: Usage;
   }> {
     const jsonSchema = JSON.stringify(z.toJSONSchema(args.schema));
     const messages: Anthropic.Beta.BetaMessageParam[] = [
       { role: "user", content: `${args.prompt}\n\nRespond with ONLY a JSON object (no prose, no code fences) that validates against this JSON Schema:\n${jsonSchema}` },
     ];
-    const usage = { inputTokens: 0, outputTokens: 0 };
+    const usage = emptyUsage();
     let lastProblem = "";
     for (let attempt = 0; attempt < 2; attempt++) {
       let msg: Anthropic.Beta.BetaMessage;
       try {
         msg = await this.client.beta.messages
           .stream({
-            model: MODEL,
+            model: this.model,
             max_tokens: args.maxTokens ?? 32_000,
             betas: ["server-side-fallback-2026-07-01"],
             fallbacks: "default",
@@ -198,8 +216,7 @@ export class AnthropicResearchProvider implements ResearchProvider {
       } catch (e) {
         mapError(e);
       }
-      usage.inputTokens += msg.usage.input_tokens;
-      usage.outputTokens += msg.usage.output_tokens;
+      addUsage(usage, apiUsage(msg.usage));
       if (msg.stop_reason === "refusal") throw new ResearchProviderError("The model declined to produce structured output.", false);
       if (msg.stop_reason === "max_tokens") throw new ResearchProviderError("JSON output was truncated (max_tokens). Retry; the run resumes from this stage.", true);
       const text = msg.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
@@ -220,6 +237,6 @@ export class AnthropicResearchProvider implements ResearchProvider {
 
 }
 
-export function getResearchProvider(): ResearchProvider {
-  return new AnthropicResearchProvider();
+export function getResearchProvider(opts: { model?: string } = {}): ResearchProvider {
+  return new AnthropicResearchProvider(opts);
 }

@@ -1,5 +1,6 @@
 import { getResearchProvider } from "@/lib/ai/anthropic";
-import { ResearchConfigError, ResearchProviderError, type ResearchProvider, type ResearchResult } from "@/lib/ai/provider";
+import { LimitError, assertBudget } from "@/lib/security/limits";
+import { ResearchConfigError, ResearchProviderError, addUsage, diffUsage, type ResearchProvider, type ResearchResult } from "@/lib/ai/provider";
 import { addEvent, claimRun, saveRunProgress, type RunRow, type RunState, type StageKey } from "@/lib/db/runs";
 import { findExistingGuide, saveGuide, slugify } from "@/lib/db/repo";
 import { GuideDraftSchema } from "@/lib/schemas/guide";
@@ -67,8 +68,7 @@ function mergeRegistry(state: RunState, res: ResearchResult, stage: string, runI
     r.official = official.has(host);
     r.composio = host === "composio.dev";
   }
-  state.usage.inputTokens += res.usage.inputTokens;
-  state.usage.outputTokens += res.usage.outputTokens;
+  addUsage(state.usage, res.usage);
   void runId;
   void stage;
 }
@@ -108,8 +108,7 @@ async function stageDiscovery(run: RunRow, provider: ResearchProvider, state: Ru
     maxTokens: 8000,
     prompt: `Research notes:\n<notes>\n${res.notes}\n</notes>\n\nRetrieved URLs:\n${res.sources.map((s) => `- ${s.title} | ${s.url}`).join("\n")}\n\nOriginal query: ${state.input.query}`,
   });
-  state.usage.inputTokens += usage.inputTokens;
-  state.usage.outputTokens += usage.outputTokens;
+  addUsage(state.usage, usage);
 
   // Sanity: discovered URLs must be safe public http(s) URLs.
   for (const k of ["officialWebsite", "developerDocsUrl", "developerPortalUrl", "appRegistrationUrl"] as const) {
@@ -261,8 +260,7 @@ async function stageDrafting(run: RunRow, provider: ResearchProvider, state: Run
   );
   const parts = Object.fromEntries(results.map(([k, r]) => [k, r.data])) as DraftParts;
   for (const [, r] of results) {
-    state.usage.inputTokens += r.usage.inputTokens;
-    state.usage.outputTokens += r.usage.outputTokens;
+    addUsage(state.usage, r.usage);
   }
   const data = mergeParts(parts);
   state.draft = fromWire(data);
@@ -339,8 +337,12 @@ export async function advanceRun(runId: string, deps: AdvanceDeps = {}): Promise
   const stage = run.current_stage;
   let provider: ResearchProvider | null = null;
   try {
-    if (stage === "discovery" || stage === "oauth_research" || stage === "approval_research" || stage === "drafting")
+    if (stage === "discovery" || stage === "oauth_research" || stage === "approval_research" || stage === "drafting") {
+      await assertBudget(); // every paid stage re-checks the daily spend budget
       provider = (deps.provider ?? getResearchProvider)();
+    }
+    const usageBefore = { ...state.usage };
+    const t0 = Date.now();
     let out: StageOutcome;
     switch (stage) {
       case "discovery":
@@ -363,15 +365,21 @@ export async function advanceRun(runId: string, deps: AdvanceDeps = {}): Promise
         await saveRunProgress(runId, { state, stage: "done", status: "completed" });
         return { advanced: false, reason: "done" };
     }
+    out.state.stageMetrics = [
+      ...(out.state.stageMetrics ?? []),
+      { stage, ms: Date.now() - t0, usage: diffUsage(out.state.usage, usageBefore), provider: provider?.name ?? null, at: new Date().toISOString() },
+    ];
     await saveRunProgress(runId, { state: out.state, stage: out.next, status: out.status, error: out.error ?? null, guideId: out.guideId ?? null });
     return { advanced: true };
   } catch (e) {
     const message =
-      e instanceof ResearchConfigError
-        ? "Live research is unavailable: the server has no ANTHROPIC_API_KEY configured. Existing guides still work."
-        : e instanceof ResearchProviderError
-          ? e.message
-          : `Unexpected error during ${stage}: ${(e as Error).message}`;
+      e instanceof LimitError
+        ? e.message
+        : e instanceof ResearchConfigError
+          ? "Live research is unavailable: the server has no ANTHROPIC_API_KEY configured. Existing guides still work."
+          : e instanceof ResearchProviderError
+            ? e.message
+            : `Unexpected error during ${stage}: ${(e as Error).message}`;
     state.failedStage = stage;
     await addEvent(runId, {
       stage,

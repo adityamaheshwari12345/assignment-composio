@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { findExistingGuide, slugify } from "@/lib/db/repo";
-import { createRun, countRecentRuns } from "@/lib/db/runs";
+import { createRun } from "@/lib/db/runs";
+import { assertCanStartRun, findActiveDuplicate } from "@/lib/security/limits";
 import { assertSafeUrlShape } from "@/lib/security/safe-fetch";
 import { handleError, json, requesterHash } from "@/lib/api/http";
 
-const LIMIT = Number(process.env.RESEARCH_RATE_LIMIT_PER_HOUR ?? 5);
 export const DEFAULT_USE_CASE = "AI agent acting on behalf of multiple external users (multi-tenant SaaS)";
 
 const Body = z.object({
@@ -34,8 +34,11 @@ export async function POST(req: Request) {
 
     if (!process.env.ANTHROPIC_API_KEY)
       return json({ error: "Live research is unavailable: ANTHROPIC_API_KEY is not configured on the server. Pre-built guides still work." }, 503);
+    // Same request already in flight (from anyone): join it instead of paying for a second run.
+    const dup = await findActiveDuplicate(input);
+    if (dup) return json({ runId: dup, researchUrl: `/research/${dup}`, deduplicated: true });
     const who = requesterHash(req);
-    if ((await countRecentRuns(who)) >= LIMIT) return json({ error: `Rate limit: max ${LIMIT} research runs per hour.` }, 429);
+    await assertCanStartRun(who); // per-requester hourly limit, global daily run cap, daily spend budget
     const runId = await createRun(
       {
         query: input.query,

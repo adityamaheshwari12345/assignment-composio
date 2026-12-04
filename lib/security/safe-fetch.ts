@@ -1,5 +1,7 @@
+import dns from "node:dns";
 import { lookup } from "node:dns/promises";
 import net from "node:net";
+import { Agent, fetch as undiciFetch, type Dispatcher } from "undici";
 
 /**
  * SSRF-guarded fetch for the setup-investigation probe.
@@ -7,8 +9,8 @@ import net from "node:net";
  * - every hostname (including each redirect hop) must resolve exclusively to public IPs
  * - redirects followed manually (max 5) so each hop is re-validated
  * - response body capped
- * Note: DNS is resolved for validation then fetched by hostname; a rebinding attacker could in theory
- * race this. Acceptable for an MVP that only probes provider developer portals; documented in README.
+ * - DNS rebinding: the connection itself uses a validating DNS lookup (`safeLookup`), so the address that is
+ *   actually dialled is the one that was checked — there is no gap between "validate" and "connect".
  */
 
 export class UnsafeUrlError extends Error {}
@@ -35,6 +37,15 @@ export function isPrivateIp(ip: string): boolean {
     if (lower === "::" || lower === "::1") return true;
     const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
     if (mapped) return isPrivateIp(mapped[1]);
+    // IPv4-mapped in hex form (WHATWG URL normalises [::ffff:127.0.0.1] to [::ffff:7f00:1]).
+    const hex = lower.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (hex) {
+      const hi = parseInt(hex[1], 16), lo = parseInt(hex[2], 16);
+      return isPrivateIp(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    }
+    // NAT64 (64:ff9b::/96), documentation (2001:db8::/32), 6to4 (2002::/16) and IPv4-compatible (::a.b.c.d) can all
+    // reach IPv4 space; treat as non-public.
+    if (/^(64:ff9b:|2001:db8:|2001:0db8:|2002:)/.test(lower) || /^::\d+\.\d+\.\d+\.\d+$/.test(lower)) return true;
     return /^(fc|fd|fe8|fe9|fea|feb|ff)/.test(lower);
   }
   return true;
@@ -79,19 +90,52 @@ export type ProbeResult = {
   textLength: number;
 };
 
+type LookupResolver = (host: string, cb: (err: NodeJS.ErrnoException | null, addrs: dns.LookupAddress[]) => void) => void;
+const systemResolve: LookupResolver = (host, cb) => dns.lookup(host, { all: true }, cb);
+
+/**
+ * net.connect-compatible lookup that refuses non-public addresses. Used by the probe's HTTP agent, so validation
+ * happens on the exact address the socket connects to (closes the DNS-rebinding window).
+ */
+export function safeLookup(resolve: LookupResolver = systemResolve) {
+  return (hostname: string, options: dns.LookupOptions, cb: (err: NodeJS.ErrnoException | null, address: string | dns.LookupAddress[], family?: number) => void) => {
+    resolve(hostname, (err, addrs) => {
+      if (err) return cb(err, "", 0);
+      if (!addrs.length || addrs.some((a) => isPrivateIp(a.address)))
+        return cb(new UnsafeUrlError(`Host ${hostname} resolves to a non-public address`) as NodeJS.ErrnoException, "", 0);
+      if (options?.all) return cb(null, addrs);
+      return cb(null, addrs[0].address, addrs[0].family);
+    });
+  };
+}
+
+const pinnedAgent = new Agent({ connect: { lookup: safeLookup() as never, timeout: 10_000 } });
+
 const LOGIN_HINTS = /(\/login|\/signin|\/sign-in|\/sign_in|\/session|accounts\.google\.com|\/auth\b|ServiceLogin|\/oauth\/authorize\?)/i;
 
-export async function probeUrl(raw: string, opts: { maxBytes?: number; timeoutMs?: number } = {}): Promise<ProbeResult> {
+export async function probeUrl(
+  raw: string,
+  opts: { maxBytes?: number; timeoutMs?: number; dispatcher?: Dispatcher; checkHost?: (u: URL) => Promise<void> } = {},
+): Promise<ProbeResult> {
   const maxBytes = opts.maxBytes ?? 300_000;
   let current = assertSafeUrlShape(raw);
   const redirects: string[] = [];
   for (let hop = 0; hop <= 5; hop++) {
-    await assertPublicHost(current);
-    const res = await fetch(current, {
-      redirect: "manual",
-      signal: AbortSignal.timeout(opts.timeoutMs ?? 10_000),
-      headers: { "user-agent": "OAuthNavigatorBot/0.1 (+public developer-portal probe)", accept: "text/html,*/*" },
-    });
+    await (opts.checkHost ?? assertPublicHost)(current);
+    let res: Awaited<ReturnType<typeof undiciFetch>>;
+    try {
+      res = await undiciFetch(current, {
+        dispatcher: opts.dispatcher ?? pinnedAgent,
+        redirect: "manual",
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 10_000),
+        headers: { "user-agent": "OAuthNavigatorBot/0.1 (+public developer-portal probe)", accept: "text/html,*/*" },
+      });
+    } catch (e) {
+      // undici wraps connect errors; surface our own refusal as an UnsafeUrlError.
+      const cause = (e as { cause?: unknown }).cause;
+      if (cause instanceof UnsafeUrlError) throw cause;
+      throw e;
+    }
     const loc = res.headers.get("location");
     if (res.status >= 300 && res.status < 400 && loc) {
       const next = assertSafeUrlShape(new URL(loc, current).toString());

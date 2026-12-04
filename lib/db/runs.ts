@@ -1,4 +1,5 @@
 import { query } from "@/lib/db";
+import type { Usage } from "@/lib/ai/provider";
 import type { RunInput } from "@/lib/agents/prompts";
 import type { Discovery } from "@/lib/agents/discovery";
 import type { RegistryEntry } from "@/lib/agents/verification";
@@ -24,7 +25,9 @@ export type RunState = {
   notes: Record<string, string>;
   investigation: InvestigationResult[];
   draft?: GuideDraft;
-  usage: { inputTokens: number; outputTokens: number };
+  usage: Usage;
+  /** One entry per executed stage attempt: wall time and provider usage for that stage (successful attempts only). */
+  stageMetrics?: { stage: string; ms: number; usage: Usage; provider: string | null; at: string }[];
   guideSlug?: string;
   failedStage?: string;
 };
