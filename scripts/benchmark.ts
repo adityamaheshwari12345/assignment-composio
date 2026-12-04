@@ -7,23 +7,7 @@ import { advanceRun } from "../lib/agents/orchestrator";
 import { createRun, getRun, getEvents } from "../lib/db/runs";
 import { getGuideBySlug } from "../lib/db/repo";
 import { getResearchProvider } from "../lib/ai/anthropic";
-import type { Usage } from "../lib/ai/provider";
-
-// USD per million tokens / per search, from https://platform.claude.com/docs/en/about-claude/pricing (read 2026-12-04).
-const PRICES: Record<string, { in: number; out: number; cacheRead: number; cacheWrite5m: number }> = {
-  "claude-opus-5-5": { in: 4, out: 20, cacheRead: 0.2, cacheWrite5m: 5 },
-  "claude-sonnet-5-5": { in: 2, out: 10, cacheRead: 0.1, cacheWrite5m: 2.5 },
-};
-const SEARCH_USD = 10 / 1000;
-
-export function costUsd(model: string, u: Usage) {
-  const p = PRICES[model];
-  if (!p) return null;
-  return (
-    (u.inputTokens * p.in + u.outputTokens * p.out + (u.cacheReadTokens ?? 0) * p.cacheRead + (u.cacheWriteTokens ?? 0) * p.cacheWrite5m) / 1e6 +
-    (u.webSearchRequests ?? 0) * SEARCH_USD
-  );
-}
+import { costUsd } from "../lib/ai/pricing";
 
 async function main() {
   const [model, q] = process.argv.slice(2);
