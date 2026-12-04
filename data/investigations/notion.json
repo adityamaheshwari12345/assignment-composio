@@ -1,0 +1,26 @@
+{
+  "app": "notion",
+  "ranAt": "2026-12-04T16:24:04.337Z",
+  "results": [
+    {
+      "action": "Open Integration / connection dashboard",
+      "url": "https://www.notion.so/my-integrations",
+      "method": "playwright",
+      "status": "blocked",
+      "observation": "HTTP 200; final URL https://app.notion.com/login?redirectURL=%2Fdevelopers%2Fconnections; title \"Notion - Log in\". Sign-in wall (password field: true, email/login field: true). Agent stopped — no credentials entered. Screenshot: docs/research/screenshots/notion-1.png",
+      "humanAction": "Sign in with your own developer account to continue.",
+      "timestamp": "2026-12-04T16:23:31.488Z",
+      "_text": "Skip to content Your AI workspace. Log in to your Notion account Email Use an organization email to easily collaborate with teammates Continue or continue with Google ChatGPT Apple Microsoft Passkey SSO New user? Sign up By continuing, you acknowledge that you understand and agree to the Terms & Conditions and Privacy Policy Language: English (US)"
+    },
+    {
+      "action": "Open Authorization docs",
+      "url": "https://developers.notion.com/docs/authorization",
+      "method": "playwright",
+      "status": "success",
+      "observation": "HTTP 200; final URL https://developers.notion.com/guides/authorization/overview; title \"Notion API authorization\". Publicly readable. Screenshot: docs/research/screenshots/notion-2.png",
+      "humanAction": null,
+      "timestamp": "2026-12-04T16:23:57.486Z",
+      "_text": "Documentation Index Fetch the complete documentation index at: /llms.txt Use this file to discover all available pages before exploring further. Skip to main content Notion Docs home page Search... ⌘K Ask Assistant ⌘I Log in Developer portal Guides API Reference CLI Reference Workers Admin API Changelog Examples Notion API Quickstart Connections and tokens Authorization API credential security Dev"
+    }
+  ]
+}

@@ -1293,6 +1293,33 @@
       "observation": "Gmail listed under Composio-managed OAuth available; auth types OAUTH2, S2S_OAUTH2.",
       "humanAction": null,
       "timestamp": "2026-12-04T16:05:30Z"
+    },
+    {
+      "action": "Open Google Auth Platform overview (consent screen)",
+      "url": "https://console.cloud.google.com/auth/overview",
+      "method": "playwright",
+      "status": "blocked",
+      "observation": "HTTP 200; final URL https://accounts.google.com/v3/signin/identifier?continue=https://console.cloud.google.com/auth/overview&followup=https://console.cloud.google.com/auth/overview&osid=1&passive=1209600&service=cloudconsole&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S724935660:1796401467954539; title \"Google Cloud Platform\". Sign-in wall (password field: true, email/login field: true). Agent stopped — no credentials entered. Screenshot: docs/research/screenshots/gmail-1.png",
+      "humanAction": "Sign in with your own developer account to continue.",
+      "timestamp": "2026-12-04T16:24:27.744Z"
+    },
+    {
+      "action": "Open Google Cloud credentials page",
+      "url": "https://console.cloud.google.com/apis/credentials",
+      "method": "playwright",
+      "status": "blocked",
+      "observation": "HTTP 200; final URL https://accounts.google.com/v3/signin/identifier?continue=https://console.cloud.google.com/apis/credentials&followup=https://console.cloud.google.com/apis/credentials&osid=1&passive=1209600&service=cloudconsole&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S723401396:1796401473466104; title \"Google Cloud Platform\". Sign-in wall (password field: true, email/login field: true). Agent stopped — no credentials entered. Screenshot: docs/research/screenshots/gmail-2.png",
+      "humanAction": "Sign in with your own developer account to continue.",
+      "timestamp": "2026-12-04T16:24:33.115Z"
+    },
+    {
+      "action": "Open Gmail API scopes (docs)",
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "method": "playwright",
+      "status": "success",
+      "observation": "HTTP 200; final URL https://developers.google.com/workspace/gmail/api/auth/scopes; title \"Choose Gmail API scopes  |  Google for Developers\". Publicly readable. Screenshot: docs/research/screenshots/gmail-3.png",
+      "humanAction": null,
+      "timestamp": "2026-12-04T16:24:38.608Z"
     }
   ],
   "corrections": [

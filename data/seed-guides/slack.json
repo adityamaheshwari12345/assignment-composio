@@ -1230,6 +1230,24 @@
       "observation": "Approval off by default; owners can require pre-approved apps; plan availability not stated.",
       "humanAction": null,
       "timestamp": "2026-12-04T16:04:10Z"
+    },
+    {
+      "action": "Open Create a Slack app",
+      "url": "https://api.slack.com/apps?new_app=1",
+      "method": "playwright",
+      "status": "blocked",
+      "observation": "HTTP 200; final URL https://api.slack.com/apps?new_app=1; title \"Slack API: Applications | Slack\". Sign-in wall (password field: false, email/login field: false). Agent stopped — no credentials entered. Screenshot: docs/research/screenshots/slack-1.png",
+      "humanAction": "Sign in with your own developer account to continue.",
+      "timestamp": "2026-12-04T16:24:06.065Z"
+    },
+    {
+      "action": "Open Installing with OAuth (docs)",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth",
+      "method": "playwright",
+      "status": "success",
+      "observation": "HTTP 200; final URL https://docs.slack.dev/authentication/installing-with-oauth/; title \"Installing via OAuth authorization code flow | Slack Developer Docs\". Publicly readable. Screenshot: docs/research/screenshots/slack-2.png",
+      "humanAction": null,
+      "timestamp": "2026-12-04T16:24:13.862Z"
     }
   ],
   "corrections": [

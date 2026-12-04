@@ -206,11 +206,11 @@ async function stageResearch(run: RunRow, provider: ResearchProvider, state: Run
   return { state, next: which === "oauth_research" ? "approval_research" : "investigation" };
 }
 
-async function stageInvestigation(run: RunRow, state: RunState): Promise<StageOutcome> {
+async function stageInvestigation(run: RunRow, state: RunState, probe: typeof investigate): Promise<StageOutcome> {
   const id = run.id;
   const d = state.discovery!;
   await addEvent(id, { stage: "investigation", action: "Probing public developer-portal entry points (read-only GET requests)", status: "started" });
-  const results = await investigate([
+  const results = await probe([
     { label: "app registration page", url: d.appRegistrationUrl },
     { label: "developer portal", url: d.developerPortalUrl },
     { label: "developer documentation", url: d.developerDocsUrl },
@@ -311,7 +311,13 @@ async function stageVerification(run: RunRow, state: RunState): Promise<StageOut
  * Execute exactly ONE stage of a run inside the current request, persist the result, and return.
  * The research page calls this repeatedly; no work depends on in-memory state after a response ends.
  */
-export async function advanceRun(runId: string): Promise<{ advanced: boolean; reason?: string }> {
+export type AdvanceDeps = {
+  /** Injected in tests only (a clearly labelled test double). Production always uses the Anthropic provider. */
+  provider?: () => ResearchProvider;
+  investigate?: typeof investigate;
+};
+
+export async function advanceRun(runId: string, deps: AdvanceDeps = {}): Promise<{ advanced: boolean; reason?: string }> {
   const run = await claimRun(runId, STAGE_LEASE_SECONDS);
   if (!run) return { advanced: false, reason: "busy_or_finished" };
   const state = run.state;
@@ -319,7 +325,7 @@ export async function advanceRun(runId: string): Promise<{ advanced: boolean; re
   let provider: ResearchProvider | null = null;
   try {
     if (stage === "discovery" || stage === "oauth_research" || stage === "approval_research" || stage === "drafting")
-      provider = getResearchProvider();
+      provider = (deps.provider ?? getResearchProvider)();
     let out: StageOutcome;
     switch (stage) {
       case "discovery":
@@ -330,7 +336,7 @@ export async function advanceRun(runId: string): Promise<{ advanced: boolean; re
         out = await stageResearch(run, provider!, state, stage);
         break;
       case "investigation":
-        out = await stageInvestigation(run, state);
+        out = await stageInvestigation(run, state, deps.investigate ?? investigate);
         break;
       case "drafting":
         out = await stageDrafting(run, provider!, state);
