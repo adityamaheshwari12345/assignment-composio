@@ -10,15 +10,15 @@
 ## Progress checklist
 - [x] Scaffold, deps, shadcn
 - [x] Guide Zod schema (`lib/schemas/guide.ts`) + seed validator
-- [ ] Provider research: GitHub, Notion, Slack, Gmail (docs/research/*.md + seed JSON)
-- [ ] SQL migration + seed script
-- [ ] Scoring (difficulty, coverage) + unit tests
-- [ ] SSRF-safe fetch + unit tests
-- [ ] Research pipeline (discovery → oauth research → investigation → verification → scoring → generation)
-- [ ] API routes
-- [ ] Pages: home, /apps, /guides/[slug], /research/[id], /methodology
-- [ ] Playwright investigation of seeded providers
-- [ ] Live run on an unseeded app (needs ANTHROPIC_API_KEY)
-- [ ] Validation report, PRODUCT_DECISIONS, README
-- [ ] lint, typecheck, tests, build
-- [ ] Deploy (needs user authorization + Supabase/Vercel accounts)
+- [x] Provider research: GitHub, Notion, Slack, Gmail (docs/research/*.md + seed JSON)
+- [x] SQL migration + seed script
+- [x] Scoring (difficulty, coverage) + unit tests
+- [x] SSRF-safe fetch + unit tests
+- [x] Research pipeline (discovery → oauth research → investigation → verification → scoring → generation)
+- [x] API routes
+- [x] Pages: home, /apps, /guides/[slug], /research/[id], /methodology
+- [x] Playwright investigation of seeded providers
+- [ ] Live run on an unseeded app — BLOCKED: needs ANTHROPIC_API_KEY (state machine verified with test double)
+- [x] Validation report, PRODUCT_DECISIONS, README
+- [x] lint, typecheck, tests, build
+- [ ] Deploy — awaiting user authorization + Supabase/Vercel/GitHub accounts

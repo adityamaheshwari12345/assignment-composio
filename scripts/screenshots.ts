@@ -16,7 +16,15 @@ const pages = process.argv.slice(2).length
   for (const p of pages) {
     await page.goto(BASE + p, { waitUntil: "networkidle" });
     const name = p === "/" ? "home" : p.replace(/^\//, "").replace(/[/#?=&]/g, "-");
-    await page.screenshot({ path: `docs/screenshots/${name}.png`, fullPage: process.env.FULL === "1" });
+    const hash = p.split("#")[1];
+    if (hash) {
+      // Sections stream in after navigation, so capture the section element itself.
+      const el = page.locator(`#${hash}`);
+      await el.waitFor();
+      await el.screenshot({ path: `docs/screenshots/${name}.png` });
+    } else {
+      await page.screenshot({ path: `docs/screenshots/${name}.png`, fullPage: process.env.FULL === "1" });
+    }
     console.log("shot", name);
   }
   // Mobile check
