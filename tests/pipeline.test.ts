@@ -16,7 +16,7 @@ const { createRun, getRun, getEvents } = await import("@/lib/db/runs");
 const { getGuideBySlug } = await import("@/lib/db/repo");
 const { DiscoverySchema } = await import("@/lib/agents/discovery");
 const { ResearchProviderError } = await import("@/lib/ai/provider");
-import type { ResearchProvider, ResearchRequest } from "@/lib/ai/provider";
+import type { ResearchProvider } from "@/lib/ai/provider";
 import type { GuideDraft } from "@/lib/schemas/guide";
 
 const seed: GuideDraft = JSON.parse(readFileSync("data/seed-guides/notion.json", "utf8"));
@@ -25,7 +25,7 @@ function fakeProvider(opts: { discovery: Partial<z.infer<typeof DiscoverySchema>
   let draftCalls = 0;
   const p: ResearchProvider = {
     name: "test-double",
-    async research(_req: ResearchRequest) {
+    async research() {
       if (opts.delayMs) await new Promise((r) => setTimeout(r, opts.delayMs));
       return {
         notes: "Notes with URLs (test double).",
