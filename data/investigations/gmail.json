@@ -1,0 +1,36 @@
+{
+  "app": "gmail",
+  "ranAt": "2026-12-04T16:24:46.965Z",
+  "results": [
+    {
+      "action": "Open Google Auth Platform overview (consent screen)",
+      "url": "https://console.cloud.google.com/auth/overview",
+      "method": "playwright",
+      "status": "blocked",
+      "observation": "HTTP 200; final URL https://accounts.google.com/v3/signin/identifier?continue=https://console.cloud.google.com/auth/overview&followup=https://console.cloud.google.com/auth/overview&osid=1&passive=1209600&service=cloudconsole&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S724935660:1796401467954539; title \"Google Cloud Platform\". Sign-in wall (password field: true, email/login field: true). Agent stopped — no credentials entered. Screenshot: docs/research/screenshots/gmail-1.png",
+      "humanAction": "Sign in with your own developer account to continue.",
+      "timestamp": "2026-12-04T16:24:27.744Z",
+      "_text": "Sign in to continue to Google Cloud Platform Email or phone Forgot email? Not your computer? Use a private browsing window to sign in. Learn more about using Guest mode Next Create account Afrikaans azərbaycan bosanski català Čeština Cymraeg Dansk Deutsch eesti English (United Kingdom) English (United States) Español (España) Español (Latinoamérica) euskara Filipino Français (Canada) Français (Fra"
+    },
+    {
+      "action": "Open Google Cloud credentials page",
+      "url": "https://console.cloud.google.com/apis/credentials",
+      "method": "playwright",
+      "status": "blocked",
+      "observation": "HTTP 200; final URL https://accounts.google.com/v3/signin/identifier?continue=https://console.cloud.google.com/apis/credentials&followup=https://console.cloud.google.com/apis/credentials&osid=1&passive=1209600&service=cloudconsole&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S723401396:1796401473466104; title \"Google Cloud Platform\". Sign-in wall (password field: true, email/login field: true). Agent stopped — no credentials entered. Screenshot: docs/research/screenshots/gmail-2.png",
+      "humanAction": "Sign in with your own developer account to continue.",
+      "timestamp": "2026-12-04T16:24:33.115Z",
+      "_text": "Sign in to continue to Google Cloud Platform Email or phone Forgot email? Not your computer? Use a private browsing window to sign in. Learn more about using Guest mode Next Create account Afrikaans azərbaycan bosanski català Čeština Cymraeg Dansk Deutsch eesti English (United Kingdom) English (United States) Español (España) Español (Latinoamérica) euskara Filipino Français (Canada) Français (Fra"
+    },
+    {
+      "action": "Open Gmail API scopes (docs)",
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "method": "playwright",
+      "status": "success",
+      "observation": "HTTP 200; final URL https://developers.google.com/workspace/gmail/api/auth/scopes; title \"Choose Gmail API scopes  |  Google for Developers\". Publicly readable. Screenshot: docs/research/screenshots/gmail-3.png",
+      "humanAction": null,
+      "timestamp": "2026-12-04T16:24:38.608Z",
+      "_text": "Skip to main content Workspace Home Gmail All products Resources / Sign in Gmail Overview Guides Reference MCP server Samples Support Get started Gmail API overview Get started with Google Workspace Configure OAuth consent Gmail API Authenticate and authorize Choose scopes Implement server-side authorization Quickstarts Create and send mail Manage mailboxes Manage settings Techniques and best prac"
+    }
+  ]
+}
