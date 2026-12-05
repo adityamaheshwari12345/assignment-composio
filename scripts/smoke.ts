@@ -37,6 +37,9 @@ const EXPECT: Record<string, { by: string; versions?: string[] }> = {
   check("private URL rejected", unsafe.status === 400);
   const apps = await (await fetch(`${BASE}/api/apps`)).json();
   check("directory lists 6+ apps", (apps.apps?.length ?? apps.length ?? 0) >= 6, String(apps.apps?.length ?? apps.length));
+  const health = await fetch(`${BASE}/api/health`).then((r) => r.json()).catch(() => null);
+  check("health endpoint reports database connected", health?.database === "connected", JSON.stringify(health));
+  check("live research configured (ANTHROPIC_API_KEY set)", health?.liveResearch === "available", health?.liveResearch ?? "no response");
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);
 })();

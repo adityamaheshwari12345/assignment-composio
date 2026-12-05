@@ -32,6 +32,9 @@ th { text-align: left; font: 500 6.6pt "IBM Plex Mono", monospace; letter-spacin
 td { padding: 4px 0; border-bottom: 1px solid var(--rule); }
 td:not(:first-child), th:not(:first-child) { text-align: right; }
 .full { grid-column: 1 / -1; }
+.try { display: flex; flex-wrap: wrap; gap: 3px 14px; margin: -4px 0 13px; font-size: 8.6pt; }
+.try a { border-bottom-color: var(--rule); }
+.try a:hover { border-bottom-color: var(--accent); }
 footer { margin-top: 9px; border-top: 1px solid var(--rule); padding-top: 4px; display: flex; justify-content: space-between; font-size: 7.2pt; color: var(--muted); }
 </style></head><body>
 <p class="eyebrow">Composio · APM take-home submission</p>
@@ -42,6 +45,14 @@ footer { margin-top: 9px; border-top: 1px solid var(--rule); padding-top: 4px; d
   <div><p class="eyebrow">Live app</p><p class="v"><a href="https://assignment-composio-sooty.vercel.app">assignment-composio-sooty.vercel.app</a></p></div>
   <div><p class="eyebrow">Repository</p><p class="v"><a href="https://github.com/adityamaheshwari12345/assignment-composio">github.com/adityamaheshwari12345/assignment-composio</a></p></div>
 </div>
+
+<p class="try"><span class="eyebrow" style="align-self:center">Try it</span>
+  <a href="https://assignment-composio-sooty.vercel.app/guides/gmail">Gmail, the hardest case</a>
+  <a href="https://assignment-composio-sooty.vercel.app/guides/slack#path">Slack scenarios</a>
+  <a href="https://assignment-composio-sooty.vercel.app/guides/asana">Asana, generated live</a>
+  <a href="https://assignment-composio-sooty.vercel.app/research/7217c67b-35d1-4658-b715-ec34eafbd74a">its research log</a>
+  <a href="https://assignment-composio-sooty.vercel.app/guides/linear-v1">Linear v1 → v2</a>
+  <span class="muted">or type any app on the home page</span></p>
 
 <div class="grid">
 <section>
@@ -65,7 +76,7 @@ footer { margin-top: 9px; border-top: 1px solid var(--rule); padding-top: 4px; d
 </section>
 <section>
   <h2>Architecture</h2>
-  <p>One orchestrated agent with code-owned stage transitions. Each stage is a single bounded request, saved to Postgres with a lease, so it runs on serverless hosting, resumes after failures and shows only real progress. Claude Opus 5.5 with server-side web search and fetch does research and drafting; verification, scoring and publishing are plain code. Guides are immutable versions: a refresh publishes v(n+1) and old links point to the latest. Without a database the app falls back to a read-only bundle of all guides.</p>
+  <p>One orchestrated agent with code-owned stage transitions. Each stage is a single bounded request, saved to Postgres with a lease, so it runs on serverless hosting, resumes after failures and shows only real progress. Claude Opus 5.5 with server-side web search and fetch does research and drafting; verification, scoring and publishing are plain code. Guides are immutable versions: a refresh publishes v(n+1) and old links point to the latest.</p>
 </section>
 <section>
   <h2>Cost and speed <span class="muted" style="font:7pt 'IBM Plex Sans'">measured, list price</span></h2>

@@ -5,9 +5,9 @@
 - When can external users connect?
 - What will block me?
 
-- **Production:** _pending deployment_
-- **Repository:** https://github.com/adityamaheshwari12345/Assignment
-- **Demo script:** [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md)
+- **Production:** https://assignment-composio-sooty.vercel.app
+- **Repository:** https://github.com/adityamaheshwari12345/assignment-composio
+- **Demo script:** [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) · **One-pager:** [`OAuth-Navigator-Submission.pdf`](OAuth-Navigator-Submission.pdf)
 
 ## What's delivered
 - **Six guides:**
