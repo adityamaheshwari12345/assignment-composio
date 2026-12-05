@@ -101,7 +101,7 @@ Checks: `npm run lint && npm run typecheck && npm test && npm run build`
 ## Environment variables
 | Variable | Required | Purpose |
 |---|---|---|
-| `DATABASE_URL` | for research | Postgres connection string. Without it the app runs in read-only offline mode with the bundled guides. On Vercel + Supabase use the transaction pooler URL (port 6543). |
+| `DATABASE_URL` | for research | Postgres connection string. If unset, the Supabase integration's `POSTGRES_URL` is used (with TLS). Without either, the app runs in read-only offline mode with the bundled guides. On Vercel + Supabase use the transaction pooler URL (port 6543). |
 | `DATABASE_SSL` | Supabase: `true` | Enables TLS for the DB connection. |
 | `ANTHROPIC_API_KEY` | for live research | Server-side only. Web search must be enabled for the org in the Claude Console. Without it, seeded guides work and new research shows a clear error. |
 | `RESEARCH_MODEL` | no | Default `claude-opus-5-5`. |

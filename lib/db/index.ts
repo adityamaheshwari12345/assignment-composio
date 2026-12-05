@@ -6,17 +6,25 @@ declare global {
 
 export class DatabaseNotConfiguredError extends Error {
   constructor() {
-    super("DATABASE_URL is not configured");
+    super("DATABASE_URL (or POSTGRES_URL) is not configured");
   }
 }
 
+/** DATABASE_URL wins; otherwise use the Supabase integration's pooled POSTGRES_URL (always TLS). */
+function resolveConnection(): { url: string; ssl: boolean } | null {
+  if (process.env.DATABASE_URL) return { url: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === "true" };
+  if (process.env.POSTGRES_URL) return { url: process.env.POSTGRES_URL, ssl: true };
+  return null;
+}
+
 export function getPool(): Pool {
-  if (!process.env.DATABASE_URL) throw new DatabaseNotConfiguredError();
+  const conn = resolveConnection();
+  if (!conn) throw new DatabaseNotConfiguredError();
   if (!globalThis.__oauthNavPool) {
-    const ssl = process.env.DATABASE_SSL === "true";
+    const { ssl } = conn;
     globalThis.__oauthNavPool = new Pool({
-      // With DATABASE_SSL, TLS is configured below; drop any sslmode in the URL (pg would otherwise override it).
-      connectionString: ssl ? stripSslMode(process.env.DATABASE_URL) : process.env.DATABASE_URL,
+      // With TLS, ssl is configured below; drop any sslmode in the URL (pg would otherwise override it).
+      connectionString: ssl ? stripSslMode(conn.url) : conn.url,
       ssl: ssl ? { rejectUnauthorized: false } : undefined,
       max: 5,
       idleTimeoutMillis: 10_000,
