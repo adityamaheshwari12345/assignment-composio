@@ -26,7 +26,7 @@ To connect users' Gmail, Slack or Notion accounts, a developer usually has to re
 
 ## Live application
 - **Production URL:** _pending. Deployment is waiting on account access and authorization._
-- **Repository:** _pending. Not yet published to GitHub._
+- **Repository:** https://github.com/adityamaheshwari12345/Assignment
 
 Submission materials: [`docs/SUBMISSION.md`](docs/SUBMISSION.md) · [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)
 

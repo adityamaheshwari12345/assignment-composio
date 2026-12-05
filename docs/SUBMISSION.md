@@ -6,7 +6,7 @@
 - What will block me?
 
 - **Production:** _pending deployment_
-- **Repository:** _pending publication_
+- **Repository:** https://github.com/adityamaheshwari12345/Assignment
 - **Demo script:** [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md)
 
 ## What's delivered
