@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, FileDown, Link2, Loader2, Printer, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export function GuideActions({ slug, markdown, appName }: { slug: string; markdown: string; appName: string }) {
   const router = useRouter();
@@ -43,26 +41,17 @@ export function GuideActions({ slug, markdown, appName }: { slug: string; markdo
     router.push(data.researchUrl);
   }
 
+  const btn = "text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50";
   return (
-    <div className="no-print flex flex-col items-end gap-1">
-      <div className="flex flex-wrap justify-end gap-1.5">
-        <Button variant="outline" size="sm" onClick={() => copy("link")}>
-          {copied === "link" ? <Check /> : <Link2 />} {copied === "link" ? "Copied" : "Copy link"}
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => copy("md")}>
-          {copied === "md" ? <Check /> : <Copy />} {copied === "md" ? "Copied" : "Copy Markdown"}
-        </Button>
-        <Button variant="outline" size="sm" onClick={download}>
-          <FileDown /> .md
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => window.print()}>
-          <Printer /> Print
-        </Button>
-        <Button variant="outline" size="sm" onClick={refresh} disabled={refreshing}>
-          {refreshing ? <Loader2 className="animate-spin" /> : <RefreshCw />} Refresh
-        </Button>
+    <div className="no-print flex flex-col items-start gap-1 sm:items-end">
+      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[13px]">
+        <button type="button" className={btn} onClick={() => copy("link")}>{copied === "link" ? "Copied" : "Copy link"}</button>
+        <button type="button" className={btn} onClick={() => copy("md")}>{copied === "md" ? "Copied" : "Copy Markdown"}</button>
+        <button type="button" className={btn} onClick={download}>Download .md</button>
+        <button type="button" className={btn} onClick={() => window.print()}>Print</button>
+        <button type="button" className={btn} onClick={refresh} disabled={refreshing}>{refreshing ? "Starting…" : "Refresh"}</button>
       </div>
-      {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-xs text-bad">{error}</p>}
     </div>
   );
 }

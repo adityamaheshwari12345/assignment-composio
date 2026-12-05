@@ -1,120 +1,99 @@
 import { Suspense } from "react";
-import { PageSkeleton } from "@/components/page-skeleton";
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, Bot, Clock, FileSearch, UserRound } from "lucide-react";
-import { AppCard } from "@/components/app-card";
+import { PageSkeleton } from "@/components/page-skeleton";
+import { AppTable } from "@/components/app-card";
 import { SearchBar } from "@/components/search-bar";
 import { EvidenceLabel } from "@/components/evidence-label";
-import { DifficultyBadge } from "@/components/difficulty-badge";
+import { Notice } from "@/components/notice";
 import { loadDirectory, loadRecent } from "@/lib/data";
 import { EVIDENCE_META, formatDate } from "@/lib/format";
 import type { EvidenceStatus } from "@/lib/schemas/guide";
 
+const PRINCIPLES = [
+  ["Test-ready is not production-ready", "Hands-on effort, time to a first test connection and the external approval wait are separate numbers. You can often start today."],
+  ["Every claim carries evidence", "Each requirement has its own label and links to the official page it came from. Gaps are shown as gaps."],
+  ["Human steps are marked as yours", "The agent reads docs and probes public pages. Sign-ins, verification, legal terms and submissions stay with you."],
+] as const;
+
 async function HomeContent() {
   const [{ apps, error, offline }, recent] = await Promise.all([loadDirectory(), loadRecent()]);
-  const featured = [...apps].sort((a, b) => (a.generatedBy === b.generatedBy ? a.name.localeCompare(b.name) : a.generatedBy === "manual_research" ? -1 : 1)).slice(0, 4);
+  const ordered = [...apps].sort((a, b) => (a.generatedBy === b.generatedBy ? a.name.localeCompare(b.name) : a.generatedBy === "manual_research" ? -1 : 1));
 
   return (
-    <div className="mx-auto max-w-6xl px-4">
-      <section className="mx-auto flex max-w-3xl flex-col items-center gap-5 py-14 text-center sm:py-20">
-        <span className="rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground">For developers shipping AI agents that act on users&apos; accounts</span>
-        <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">Know your OAuth requirements before you start building.</h1>
-        <p className="max-w-2xl text-balance text-muted-foreground">
-          See setup effort, approval wait and blockers — separately — with every requirement traced to official documentation.
-          For apps we haven&apos;t covered, an AI research agent investigates live and publishes a shareable guide.
-        </p>
-        <div className="w-full">
+    <div className="mx-auto max-w-6xl px-5">
+      <section className="grid gap-10 pb-16 pt-16 sm:pt-24 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <p className="eyebrow rise">OAuth requirements for AI agents</p>
+          <h1 className="rise rise-2 mt-5 text-[2.75rem] leading-[1.05] sm:text-6xl">
+            Know what an integration takes <em className="text-muted-foreground">before</em> you build it.
+          </h1>
+          <p className="rise rise-3 mt-6 max-w-xl text-[17px] leading-relaxed text-muted-foreground">
+            Setup effort, approval wait and blockers for any app, each traced to official documentation. Apps not yet covered are researched live and published at a permanent link.
+          </p>
+        </div>
+        <div className="rise rise-3 lg:col-span-12">
           <SearchBar apps={apps.map((a) => ({ appSlug: a.appSlug, name: a.name, websiteUrl: a.websiteUrl }))} autoFocus />
         </div>
-        <div className="flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
-          Filter:
-          {["Easy", "Moderate", "Hard", "Very hard"].map((d) => (
-            <Link key={d} href={`/apps?difficulty=${encodeURIComponent(d)}`}>
-              <DifficultyBadge label={d} />
-            </Link>
-          ))}
-        </div>
       </section>
 
-      {offline && (
-        <p className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          Offline mode: showing the {apps.length} bundled guides. New research and refreshes need the database and are unavailable.
-        </p>
-      )}
-      {error && <p className="mb-6 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {offline && <Notice className="mb-10">Offline: showing the {apps.length} bundled guides. New research and refreshes need the database.</Notice>}
+      {error && <Notice tone="bad" className="mb-10">{error}</Notice>}
 
-      <section className="pb-12">
-        <div className="mb-4 flex items-end justify-between">
-          <div>
-            <h2 className="text-lg font-semibold">Researched guides</h2>
-            <p className="text-sm text-muted-foreground">Four deliberately varied providers, from self-serve to security-assessment territory.</p>
-          </div>
-          <Link href="/apps" className="flex items-center gap-1 text-sm text-primary hover:underline">
-            Full directory <ArrowRight className="size-3.5" />
-          </Link>
+      <section className="pb-20">
+        <div className="mb-4 flex items-baseline justify-between">
+          <h2 className="text-2xl">Guides</h2>
+          <Link href="/apps" className="link text-sm text-muted-foreground">Filter and sort</Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((a) => (
-            <AppCard key={a.appSlug} app={a} />
-          ))}
-        </div>
+        <AppTable apps={ordered} />
       </section>
 
-      <section className="grid gap-4 pb-12 md:grid-cols-3">
-        {[
-          { icon: Clock, title: "Test-ready vs production-ready", body: "Hands-on effort, time to first test connection and external approval wait are separate numbers — you can often start building today." },
-          { icon: FileSearch, title: "Evidence on every claim", body: "Each requirement carries its own evidence label and links to the exact official page it came from." },
-          { icon: UserRound, title: "Clear human handoffs", body: "The agent researches and probes public portals. Sign-ins, verification, legal terms and submissions are flagged as yours." },
-        ].map((f) => (
-          <div key={f.title} className="rounded-xl border bg-card p-5">
-            <f.icon className="mb-3 size-5 text-primary" />
-            <h3 className="mb-1 font-medium">{f.title}</h3>
-            <p className="text-sm text-muted-foreground">{f.body}</p>
+      <section className="grid gap-10 border-t border-rule py-12 md:grid-cols-3">
+        {PRINCIPLES.map(([title, body], i) => (
+          <div key={title}>
+            <p className="tnum font-mono text-xs text-muted-foreground">0{i + 1}</p>
+            <h3 className="mt-3 font-serif text-xl leading-snug">{title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
           </div>
         ))}
       </section>
 
-      <section className="grid gap-6 pb-16 lg:grid-cols-5">
-        <div className="rounded-xl border bg-card p-5 lg:col-span-3">
-          <div className="mb-3 flex items-center gap-2">
-            <BookOpenCheck className="size-4 text-primary" />
-            <h2 className="font-semibold">How to read evidence labels</h2>
-          </div>
-          <ul className="grid gap-2 sm:grid-cols-2">
+      <section className="grid gap-12 border-t py-12 pb-20 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <h2 className="text-2xl">Reading evidence labels</h2>
+          <dl className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-[8.5rem_1fr]">
             {(Object.keys(EVIDENCE_META) as EvidenceStatus[]).map((k) => (
-              <li key={k} className="flex items-start gap-2 text-sm">
-                <EvidenceLabel status={k} className="mt-0.5" />
-                <span className="text-muted-foreground">{EVIDENCE_META[k].description}</span>
-              </li>
+              <div key={k} className="contents">
+                <dt className="pt-0.5"><EvidenceLabel status={k} /></dt>
+                <dd className="text-sm text-muted-foreground">{EVIDENCE_META[k].description}</dd>
+              </div>
             ))}
-          </ul>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Evidence coverage = share of material factual claims backed by official docs or actual tests. It is not a probability that the guide is correct.{" "}
-            <Link href="/methodology" className="text-primary hover:underline">Read the methodology →</Link>
+          </dl>
+          <p className="mt-6 max-w-xl text-xs leading-relaxed text-muted-foreground">
+            Evidence coverage is the share of material claims backed by official docs or tests. It is not a probability that a guide is correct.{" "}
+            <Link href="/methodology" className="link text-foreground">Methodology</Link>
           </p>
         </div>
-        <div className="rounded-xl border bg-card p-5 lg:col-span-2">
-          <div className="mb-3 flex items-center gap-2">
-            <Bot className="size-4 text-primary" />
-            <h2 className="font-semibold">Recently generated</h2>
-          </div>
+        <div className="lg:col-span-5">
+          <h2 className="text-2xl">Recently published</h2>
           {recent.guides.length === 0 && recent.runs.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No guides yet.</p>
+            <p className="mt-6 text-sm text-muted-foreground">Nothing yet.</p>
           ) : (
-            <ul className="divide-y text-sm">
+            <ul className="mt-6 border-t text-sm">
               {recent.guides.map((g) => (
-                <li key={g.slug} className="flex items-center justify-between py-2">
-                  <Link href={`/guides/${g.slug}`} className="font-medium hover:text-primary">{g.name}</Link>
-                  <span className="text-xs text-muted-foreground">
-                    {g.generated_by === "ai_pipeline" ? "AI research" : "Manual research"} · {formatDate(g.created_at)}
+                <li key={g.slug} className="flex items-baseline justify-between gap-4 border-b py-2.5">
+                  <Link href={`/guides/${g.slug}`} className="hover:text-accent">
+                    {g.name} <span className="font-mono text-xs text-muted-foreground">{g.slug.match(/-v(\d+)$/)?.[0].slice(1)}</span>
+                  </Link>
+                  <span className="tnum shrink-0 text-xs text-muted-foreground">
+                    {g.generated_by === "ai_pipeline" ? "AI" : "Manual"} · {formatDate(g.created_at)}
                   </span>
                 </li>
               ))}
               {recent.runs
                 .filter((r) => !r.slug)
                 .map((r) => (
-                  <li key={r.id} className="flex items-center justify-between py-2">
-                    <Link href={`/research/${r.id}`} className="hover:text-primary">Research: {r.query}</Link>
+                  <li key={r.id} className="flex items-baseline justify-between gap-4 border-b py-2.5">
+                    <Link href={`/research/${r.id}`} className="hover:text-accent">Research: {r.query}</Link>
                     <span className="text-xs text-muted-foreground">{r.status}</span>
                   </li>
                 ))}

@@ -6,15 +6,16 @@ import { EVIDENCE_META } from "@/lib/format";
 export const metadata: Metadata = { title: "Research methodology" };
 
 function H({ id, children }: { id: string; children: React.ReactNode }) {
-  return <h2 id={id} className="scroll-mt-20 border-t pt-8 text-xl font-semibold tracking-tight">{children}</h2>;
+  return <h2 id={id} className="scroll-mt-8 mt-14 border-t border-rule pt-5 text-[28px] leading-tight">{children}</h2>;
 }
 
 export default function Methodology() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 text-[15px] leading-relaxed [&_li]:mt-1 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
-      <h1 className="text-3xl font-semibold tracking-tight">Research methodology</h1>
-      <p className="text-muted-foreground">
-        How OAuth Navigator turns scattered provider documentation into a launch plan — and where it deliberately stops short of certainty.
+    <div className="mx-auto max-w-3xl px-5 py-14 text-[16px] leading-relaxed [&_b]:font-medium [&_li]:mt-1 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
+      <p className="eyebrow">Methodology</p>
+      <h1 className="mt-3 text-4xl sm:text-5xl">How guides are researched</h1>
+      <p className="font-serif text-xl leading-snug text-muted-foreground">
+        How OAuth Navigator turns scattered provider documentation into a launch plan, and where it stops short of certainty.
       </p>
 
       <H id="pipeline">The research pipeline</H>
@@ -50,7 +51,7 @@ export default function Methodology() {
       <H id="evidence">Evidence classification</H>
       <ul className="!list-none !pl-0">
         {(Object.keys(EVIDENCE_META) as EvidenceStatus[]).map((k) => (
-          <li key={k} className="flex items-start gap-2"><EvidenceLabel status={k} className="mt-1" /> {EVIDENCE_META[k].description}</li>
+          <li key={k} className="flex items-start gap-2"><EvidenceLabel status={k} className="mt-1.5 w-32 shrink-0" /> {EVIDENCE_META[k].description}</li>
         ))}
       </ul>
       <p>Labels are applied per claim and per step, never to a whole guide. <b>Evidence coverage</b> is the percentage of material factual claims (prerequisites, steps, blockers, costs, approval requirements, OAuth values, scopes) backed by official documentation or actual tests. Estimates are excluded. Coverage is <i>not</i> the probability that a guide is correct.</p>
@@ -58,8 +59,8 @@ export default function Methodology() {
       <H id="difficulty">Difficulty score</H>
       <p>A product-defined, explainable heuristic — not an industry standard. Each dimension is scored 0–5 with a written reason and sources:</p>
       <table className="mt-3 w-full text-sm">
-        <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1">Dimension</th><th>Weight</th></tr></thead>
-        <tbody className="divide-y">{DIFFICULTY_DIMENSIONS.map((d) => <tr key={d.key}><td className="py-1.5">{d.label}</td><td>{d.weight}%</td></tr>)}</tbody>
+        <thead className="border-y border-rule text-left"><tr className="eyebrow"><th className="py-2 font-normal">Dimension</th><th className="font-normal">Weight</th></tr></thead>
+        <tbody className="[&_tr]:border-b">{DIFFICULTY_DIMENSIONS.map((d) => <tr key={d.key}><td className="py-1.5">{d.label}</td><td>{d.weight}%</td></tr>)}</tbody>
       </table>
       <p className="font-mono text-sm">score = Σ (dimension score / 5 × weight)</p>
       <p>0 = no meaningful barrier · 1 = minimal · 2 = standard configuration · 3 = multiple requirements · 4 = significant external dependencies · 5 = extensive review, compliance or security requirements.</p>

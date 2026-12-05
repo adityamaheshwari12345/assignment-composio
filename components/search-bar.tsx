@@ -2,8 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Loader2, Search, SlidersHorizontal, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 type KnownApp = { appSlug: string; name: string; websiteUrl: string | null };
 
@@ -60,68 +58,67 @@ export function SearchBar({ apps, autoFocus }: { apps: KnownApp[]; autoFocus?: b
     }
   }
 
+  const field = "h-9 border-0 border-b border-input bg-transparent text-sm outline-none focus:border-accent";
   return (
     <form onSubmit={submit} className="w-full">
-      <div className="relative flex items-center rounded-xl border bg-card shadow-sm focus-within:ring-3 focus-within:ring-ring/30">
-        <Search className="ml-4 size-4 shrink-0 text-muted-foreground" />
+      <div className="flex items-stretch border border-rule bg-popover transition-shadow focus-within:shadow-[0_0_0_3px_oklch(0.56_0.17_35/0.15)]">
         <input
           autoFocus={autoFocus}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search Gmail, Slack, GitHub or enter an app website..."
+          placeholder="An app name or website: Gmail, Slack, calendly.com"
           aria-label="Application name or website"
-          className="h-12 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
+          className="h-14 min-w-0 flex-1 bg-transparent px-4 text-[17px] outline-none focus-visible:outline-none"
           maxLength={200}
         />
         <button
           type="button"
           onClick={() => setShowOptions((s) => !s)}
-          className={`mr-1 hidden items-center gap-1 rounded-md px-2 py-1 text-xs sm:flex ${customized ? "text-primary" : "text-muted-foreground"} hover:bg-muted`}
+          className={`hidden border-l px-4 text-[13px] sm:block ${customized ? "text-accent" : "text-muted-foreground"} hover:text-foreground`}
           aria-expanded={showOptions}
         >
-          <SlidersHorizontal className="size-3.5" /> Use case
+          {customized ? "Use case set" : "Use case"}
         </button>
-        <Button type="submit" size="lg" className="mr-1.5" disabled={busy}>
-          {busy ? <Loader2 className="animate-spin" /> : <Sparkles />}
+        <button type="submit" disabled={busy} className="bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-accent disabled:opacity-60 sm:px-7">
           {busy ? "Starting…" : "Get guide"}
-        </Button>
+        </button>
       </div>
       {matches.length > 0 && !busy && (
-        <div className="mt-2 flex flex-wrap gap-2 text-xs">
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
           {matches.map((m) => (
-            <button key={m.appSlug} type="button" onClick={() => router.push(`/guides/${m.appSlug}`)} className="rounded-full border bg-card px-2.5 py-1 hover:border-primary/50">
-              Open existing {m.name} guide →
+            <button key={m.appSlug} type="button" onClick={() => router.push(`/guides/${m.appSlug}`)} className="link text-muted-foreground">
+              Open the {m.name} guide
             </button>
           ))}
         </div>
       )}
-      <button type="button" onClick={() => setShowOptions((s) => !s)} className="mt-2 text-xs text-muted-foreground underline-offset-2 hover:underline sm:hidden">
+      <button type="button" onClick={() => setShowOptions((s) => !s)} className="link mt-3 text-xs text-muted-foreground sm:hidden">
         {showOptions ? "Hide" : "Set"} use case (optional)
       </button>
       {showOptions && (
-        <div className="mt-3 grid gap-3 rounded-xl border bg-card p-4 text-left text-sm sm:grid-cols-3">
+        <div className="mt-6 grid gap-x-8 gap-y-5 text-left text-sm sm:grid-cols-3">
           <label className="flex flex-col gap-1">
-            <span className="text-xs font-medium">Distribution</span>
-            <select value={distribution} onChange={(e) => setDistribution(e.target.value as typeof distribution)} className="h-9 rounded-md border bg-background px-2">
+            <span className="eyebrow">Distribution</span>
+            <select value={distribution} onChange={(e) => setDistribution(e.target.value as typeof distribution)} className={field}>
               {DISTRIBUTIONS.map((d) => (
                 <option key={d.value} value={d.value}>{d.label}</option>
               ))}
             </select>
           </label>
           <label className="flex flex-col gap-1 sm:col-span-2">
-            <span className="text-xs font-medium">What will your agent do? (optional)</span>
-            <input value={useCase} onChange={(e) => setUseCase(e.target.value)} maxLength={300} placeholder="e.g. Triage user tasks and post weekly summaries" className="h-9 rounded-md border bg-background px-2" />
+            <span className="eyebrow">What will your agent do?</span>
+            <input value={useCase} onChange={(e) => setUseCase(e.target.value)} maxLength={300} placeholder="Triage tasks and post weekly summaries" className={field} />
           </label>
           <label className="flex flex-col gap-1 sm:col-span-3">
-            <span className="text-xs font-medium">Intended permissions / scopes (optional, comma-separated)</span>
-            <input value={perms} onChange={(e) => setPerms(e.target.value)} placeholder="e.g. read tasks, write comments" className="h-9 rounded-md border bg-background px-2 font-mono text-xs" />
+            <span className="eyebrow">Permissions or scopes, comma-separated</span>
+            <input value={perms} onChange={(e) => setPerms(e.target.value)} placeholder="read tasks, write comments" className={`${field} font-mono text-xs`} />
           </label>
-          <p className="text-xs text-muted-foreground sm:col-span-3">
-            Default if you skip this: <em>public multi-user AI agent acting on behalf of external users</em>. Requirements change with distribution and scopes, so guides are stored per context.
+          <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-3">
+            If you skip this, the guide assumes a public multi-user agent acting for external users. Requirements change with distribution and scopes, so guides are stored per context.
           </p>
         </div>
       )}
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-bad">{error}</p>}
     </form>
   );
 }

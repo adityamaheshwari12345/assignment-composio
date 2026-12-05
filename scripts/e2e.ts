@@ -74,7 +74,7 @@ const check = (name: string, ok: boolean, detail = "") => {
 
   // 9. Directory filters
   await page.goto(BASE + "/apps?difficulty=Hard");
-  await page.waitForSelector("text=Application directory");
+  await page.waitForSelector('h1:has-text("applications")');
   const cards = await page.locator('a[href^="/guides/"]').allInnerTexts();
   check("difficulty filter (Hard) shows Slack only", cards.length === 1 && cards[0].includes("Slack"), cards.map((c) => c.split("\n")[0]).join(","));
 

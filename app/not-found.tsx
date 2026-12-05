@@ -2,10 +2,11 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-xl px-4 py-24 text-center">
-      <h1 className="text-2xl font-semibold">Not found</h1>
-      <p className="mt-2 text-muted-foreground">That guide or research run doesn&apos;t exist. Guides are permanent once published, so check the link.</p>
-      <Link href="/" className="mt-6 inline-block text-primary hover:underline">Search for an app →</Link>
+    <div className="mx-auto max-w-xl px-5 py-28">
+      <p className="eyebrow">404</p>
+      <h1 className="mt-3 text-4xl">Not found</h1>
+      <p className="mt-3 text-muted-foreground">That guide or research run doesn&apos;t exist. Published guides keep their links, so check the address.</p>
+      <Link href="/" className="link mt-8 inline-block text-sm">Search for an app</Link>
     </div>
   );
 }

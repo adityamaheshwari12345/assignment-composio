@@ -18,20 +18,20 @@ export function isZeroWait(e: Estimate) {
 }
 
 export const EVIDENCE_META: Record<EvidenceStatus, { label: string; className: string; description: string }> = {
-  tested: { label: "Tested", className: "bg-emerald-50 text-emerald-800 ring-emerald-600/20", description: "Actually performed by the developer or investigation agent" },
-  documented: { label: "Documented", className: "bg-blue-50 text-blue-800 ring-blue-600/20", description: "Supported by official provider documentation" },
-  secondary: { label: "Secondary source", className: "bg-violet-50 text-violet-800 ring-violet-600/20", description: "Supported by a non-official source" },
-  estimated: { label: "Estimated", className: "bg-amber-50 text-amber-800 ring-amber-600/20", description: "Reasoned planning estimate, not a provider guarantee" },
-  unverified: { label: "Unverified", className: "bg-zinc-100 text-zinc-700 ring-zinc-500/20", description: "Insufficient evidence" },
-  blocked: { label: "Blocked", className: "bg-red-50 text-red-800 ring-red-600/20", description: "Investigation cannot proceed without human intervention" },
+  tested: { label: "Tested", className: "text-ok", description: "Actually performed by the developer or investigation agent" },
+  documented: { label: "Documented", className: "text-foreground", description: "Supported by official provider documentation" },
+  secondary: { label: "Secondary source", className: "text-muted-foreground", description: "Supported by a non-official source" },
+  estimated: { label: "Estimated", className: "text-warn", description: "Reasoned planning estimate, not a provider guarantee" },
+  unverified: { label: "Unverified", className: "text-muted-foreground", description: "Insufficient evidence" },
+  blocked: { label: "Blocked", className: "text-bad", description: "Investigation cannot proceed without human intervention" },
 };
 
 export const DIFFICULTY_META: Record<string, string> = {
-  Easy: "bg-emerald-50 text-emerald-800 ring-emerald-600/20",
-  Moderate: "bg-blue-50 text-blue-800 ring-blue-600/20",
-  Hard: "bg-amber-50 text-amber-900 ring-amber-600/25",
-  "Very hard": "bg-red-50 text-red-800 ring-red-600/20",
-  Incomplete: "bg-zinc-100 text-zinc-700 ring-zinc-500/20",
+  Easy: "text-ok",
+  Moderate: "text-foreground",
+  Hard: "text-warn",
+  "Very hard": "text-bad",
+  Incomplete: "text-muted-foreground",
 };
 
 export const APPROVAL_LABEL: Record<string, string> = {

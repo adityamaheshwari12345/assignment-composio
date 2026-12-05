@@ -1,55 +1,51 @@
 import Link from "next/link";
-import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
 import { DifficultyBadge } from "@/components/difficulty-badge";
 import { ProvenanceBadge } from "@/components/provenance-badge";
-import { APPROVAL_LABEL, formatDate, formatRange } from "@/lib/format";
+import { formatDate, formatRange } from "@/lib/format";
 import type { AppListItem } from "@/lib/db/repo";
 
-export function AppMonogram({ name }: { name: string }) {
-  return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-muted font-semibold text-foreground/80">
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  );
-}
+const APPROVAL: Record<string, string> = { yes: "Required", no: "Not needed", conditional: "Conditional", unknown: "Unknown" };
+const COLS = "md:grid md:grid-cols-[minmax(0,1.6fr)_9rem_8rem_10rem_4.5rem_6rem] md:items-center md:gap-6";
 
-export function AppCard({ app }: { app: AppListItem }) {
+/** The guide index: one ruled row per app, readable as a table on desktop and a stacked list on mobile. */
+export function AppTable({ apps }: { apps: AppListItem[] }) {
   return (
-    <Link
-      href={`/guides/${app.appSlug}`}
-      className="group flex flex-col gap-4 rounded-xl border bg-card p-4 transition hover:border-primary/40 hover:shadow-sm"
-    >
-      <div className="flex items-start gap-3">
-        <AppMonogram name={app.name} />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-semibold leading-tight">{app.name}</h3>
-          <p className="text-xs text-muted-foreground">{app.category}</p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <DifficultyBadge label={app.difficultyLabel} score={app.difficultyScore} />
-            <ProvenanceBadge generatedBy={app.generatedBy} />
-          </div>
-        </div>
+    <div className="border-t border-rule">
+      <div className={`hidden py-2.5 eyebrow ${COLS}`}>
+        <span>Application</span>
+        <span>Difficulty</span>
+        <span>Active effort</span>
+        <span>Approval</span>
+        <span className="text-right">Evidence</span>
+        <span className="text-right">Verified</span>
       </div>
-      <dl className="grid grid-cols-2 gap-2 text-xs">
-        <div className="flex items-center gap-1.5 text-muted-foreground">
-          <Clock className="size-3.5" />
-          <dd>
-            <span className="text-foreground">{formatRange(app.activeEffort)}</span> active effort
-          </dd>
-        </div>
-        <div className="flex items-center gap-1.5 text-muted-foreground">
-          <ShieldCheck className="size-3.5" />
-          <dd className="text-foreground">{APPROVAL_LABEL[app.approvalRequired] ?? "Approval unknown"}</dd>
-        </div>
-      </dl>
-      <div className="flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
-        <span>
-          Verified {formatDate(app.lastVerifiedAt)} · {app.evidenceCoverage}% evidence
-        </span>
-        <span className="flex items-center gap-1 font-medium text-primary">
-          View guide <ArrowRight className="size-3 transition group-hover:translate-x-0.5" />
-        </span>
-      </div>
-    </Link>
+      <ul>
+        {apps.map((a) => (
+          <li key={a.appSlug} className="border-t first:md:border-t">
+            <Link href={`/guides/${a.appSlug}`} className={`group block py-4 ${COLS}`}>
+              <span className="block">
+                <span className="flex items-baseline gap-3">
+                  <span className="text-[17px] font-medium group-hover:text-accent">{a.name}</span>
+                  <ProvenanceBadge generatedBy={a.generatedBy} />
+                </span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{a.category}</span>
+              </span>
+              <span className="mt-1 block md:mt-0">
+                <DifficultyBadge label={a.difficultyLabel} score={a.difficultyScore} />
+              </span>
+              <span className="mt-1 block text-sm md:mt-0">
+                {formatRange(a.activeEffort)}
+                <span className="text-muted-foreground md:hidden"> active effort</span>
+              </span>
+              <span className="block text-sm text-muted-foreground"><span className="md:hidden">Approval: </span>{APPROVAL[a.approvalRequired] ?? "Unknown"}</span>
+              <span className="tnum block text-sm md:text-right">
+                {Math.round(a.evidenceCoverage)}%<span className="text-muted-foreground md:hidden"> evidence</span>
+              </span>
+              <span className="tnum block text-sm text-muted-foreground md:text-right">{formatDate(a.lastVerifiedAt)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

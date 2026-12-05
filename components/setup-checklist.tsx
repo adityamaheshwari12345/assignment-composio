@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, ExternalLink } from "lucide-react";
 import { EvidenceLabel, SourceRefs } from "@/components/evidence-label";
+import { Tag } from "@/components/tag";
 import { formatRange, safeHref } from "@/lib/format";
 import type { SetupStep } from "@/lib/schemas/guide";
 import { cn } from "@/lib/utils";
@@ -38,69 +38,65 @@ export function SetupChecklist({ steps, storageKey }: { steps: SetupStep[]; stor
 
   return (
     <div>
-      <div className="no-print mb-4 rounded-lg border bg-muted/40 p-3">
-        <div className="flex items-center justify-between text-sm">
+      <div className="no-print mb-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
           <span className="font-medium">
             {count} of {steps.length} steps complete
           </span>
           <span className="text-xs text-muted-foreground">
-            {testDone ? "✓ Test-ready steps done" : `${testSteps.filter((s) => done[s.id]).length}/${testSteps.length} test-ready steps`} · saved in this browser
+            {testDone ? "Test-ready steps done" : `${testSteps.filter((s) => done[s.id]).length} of ${testSteps.length} test-ready steps`} · saved in this browser
           </span>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
-          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+        <div className="mt-3 h-[2px] bg-border">
+          <div className="h-full bg-foreground transition-all duration-300" style={{ width: `${pct}%` }} />
         </div>
       </div>
-      <ol className="space-y-3">
+      <ol>
         {steps.map((s, i) => {
           const href = safeHref(s.officialUrl);
           const checked = Boolean(done[s.id]);
           return (
-            <li key={s.id} className={cn("print-break rounded-xl border bg-card p-4", checked && "bg-muted/40")}>
-              <div className="flex items-start gap-3">
+            <li key={s.id} className="print-break border-b py-5">
+              <div className="flex items-start gap-4">
                 <input
                   type="checkbox"
                   checked={checked}
                   onChange={(e) => setDone((d) => ({ ...d, [s.id]: e.target.checked }))}
-                  className="mt-1 size-4 shrink-0 accent-[var(--primary)]"
+                  className="mt-1.5 size-4 shrink-0 cursor-pointer accent-[var(--foreground)]"
                   aria-label={`Mark step ${i + 1} complete`}
                 />
                 <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
-                    <h3 className={cn("font-medium", checked && "text-muted-foreground line-through")}>{s.title}</h3>
-                    <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-medium", s.phase === "test" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900")}>
-                      {s.phase === "test" ? "Needed to test" : "Production only"}
-                    </span>
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="tnum font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+                    <h3 className={cn("text-base font-medium", checked && "text-muted-foreground line-through decoration-1")}>{s.title}</h3>
+                    <Tag tone={s.phase === "test" ? "ok" : "warn"}>{s.phase === "test" ? "Needed to test" : "Production only"}</Tag>
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    <span>Owner: <span className="text-foreground">{OWNER[s.responsibleParty]}</span></span>
-                    <span>Effort: <span className="text-foreground">{formatRange(s.estimatedEffort)}</span></span>
-                    <span>{AGENT_STATUS[s.agentActionStatus]}</span>
-                    <EvidenceLabel status={s.evidenceStatus} />
-                    <SourceRefs ids={s.sourceIds} />
-                  </div>
-                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
-                    {s.instructions.map((x, j) => <li key={j}>{x}</li>)}
-                  </ul>
-                  {s.prerequisites.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Requires: {s.prerequisites.join("; ")}</p>}
-                  <p className="mt-2 text-sm"><span className="font-medium">Expected result:</span> {s.expectedResult}</p>
-                  {s.agentActionNote && <p className="mt-1 text-xs text-muted-foreground">Agent note: {s.agentActionNote}</p>}
-                  {href && (
-                    <a href={href} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm text-primary hover:underline">
-                      Open official page <ExternalLink className="size-3" />
-                    </a>
-                  )}
-                  {s.blockers.length > 0 && (
-                    <div className="mt-3 space-y-1.5">
-                      {s.blockers.map((b, j) => (
-                        <div key={j} className="flex gap-2 rounded-md border border-red-100 bg-red-50/60 p-2 text-xs">
-                          <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-red-700" />
-                          <span><span className="font-medium text-red-900">{b.title}.</span> {b.resolution}</span>
-                        </div>
-                      ))}
+                  <div className={cn(checked && "opacity-55")}>
+                    <div className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                      <span>Owner: <span className="text-foreground">{OWNER[s.responsibleParty]}</span></span>
+                      <span>Effort: <span className="text-foreground">{formatRange(s.estimatedEffort)}</span></span>
+                      <span>{AGENT_STATUS[s.agentActionStatus]}</span>
+                      <span className="inline-flex items-baseline gap-1.5"><EvidenceLabel status={s.evidenceStatus} /><SourceRefs ids={s.sourceIds} /></span>
                     </div>
-                  )}
+                    <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed marker:text-muted-foreground">
+                      {s.instructions.map((x, j) => <li key={j}>{x}</li>)}
+                    </ul>
+                    {s.prerequisites.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Requires: {s.prerequisites.join("; ")}</p>}
+                    <p className="mt-3 text-sm"><span className="text-muted-foreground">Expected result:</span> {s.expectedResult}</p>
+                    {s.agentActionNote && <p className="mt-1 text-xs text-muted-foreground">Agent note: {s.agentActionNote}</p>}
+                    {href && (
+                      <a href={href} target="_blank" rel="noopener noreferrer" className="link mt-2 inline-block text-sm">
+                        Official page<span className="text-muted-foreground"> ↗</span>
+                      </a>
+                    )}
+                    {s.blockers.length > 0 && (
+                      <ul className="mt-3 space-y-1.5 border-l-2 border-bad pl-3 text-xs">
+                        {s.blockers.map((b, j) => (
+                          <li key={j}><span className="font-medium text-bad">{b.title}.</span> {b.resolution}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                 </div>
               </div>
             </li>

@@ -14,7 +14,7 @@ async function ResearchContent(props: PageProps<"/research/[id]">) {
   const run = await getRun(id).catch(() => null);
   if (!run) notFound();
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-5 py-14">
       <ResearchProgress runId={id} />
     </div>
   );

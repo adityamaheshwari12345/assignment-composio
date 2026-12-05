@@ -2,13 +2,24 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { AppCard } from "@/components/app-card";
+import { AppTable } from "@/components/app-card";
 import type { AppListItem } from "@/lib/db/repo";
 
 const toMinutes = (e: AppListItem["activeEffort"]) => {
   const mult = { minutes: 1, hours: 60, days: 480, weeks: 2400, months: 9600 }[e.unit] ?? 1;
   return (e.max ?? e.min ?? Infinity) * mult;
 };
+
+function Filter({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="eyebrow">{label}</span>
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="h-8 border-0 border-b border-input bg-transparent pr-6 text-sm outline-none focus:border-accent">
+        {children}
+      </select>
+    </label>
+  );
+}
 
 export function Directory({ apps, initialDifficulty }: { apps: AppListItem[]; initialDifficulty: string }) {
   const [q, setQ] = useState("");
@@ -32,45 +43,48 @@ export function Directory({ apps, initialDifficulty }: { apps: AppListItem[]; in
       );
   }, [apps, q, difficulty, approval, coverage, category, sort]);
 
-  const select = "h-9 rounded-md border bg-background px-2 text-sm";
   return (
-    <div className="mt-6">
-      <div className="flex flex-wrap gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or category" aria-label="Search apps" className="h-9 min-w-56 flex-1 rounded-md border bg-background px-3 text-sm" />
-        <select aria-label="Difficulty" className={select} value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
-          <option value="all">All difficulties</option>
+    <div className="mt-10">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.5fr)_repeat(5,minmax(0,1fr))]">
+        <label className="col-span-2 flex flex-col gap-1 sm:col-span-3 lg:col-span-1">
+          <span className="eyebrow">Search</span>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or category" aria-label="Search apps" className="h-8 border-0 border-b border-input bg-transparent text-sm outline-none focus:border-accent" />
+        </label>
+        <Filter label="Difficulty" value={difficulty} onChange={setDifficulty}>
+          <option value="all">All</option>
           {["Easy", "Moderate", "Hard", "Very hard", "Incomplete"].map((d) => <option key={d}>{d}</option>)}
-        </select>
-        <select aria-label="Approval" className={select} value={approval} onChange={(e) => setApproval(e.target.value)}>
-          <option value="all">Any approval</option>
-          <option value="no">No approval needed</option>
-          <option value="conditional">Conditional approval</option>
-          <option value="yes">Approval required</option>
+        </Filter>
+        <Filter label="Approval" value={approval} onChange={setApproval}>
+          <option value="all">Any</option>
+          <option value="no">Not needed</option>
+          <option value="conditional">Conditional</option>
+          <option value="yes">Required</option>
           <option value="unknown">Unknown</option>
-        </select>
-        <select aria-label="Evidence coverage" className={select} value={coverage} onChange={(e) => setCoverage(e.target.value)}>
-          <option value="all">Any evidence coverage</option>
-          <option value="high">≥ 80% evidence coverage</option>
-          <option value="low">&lt; 80% evidence coverage</option>
-        </select>
-        <select aria-label="Category" className={select} value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value="all">All categories</option>
+        </Filter>
+        <Filter label="Evidence" value={coverage} onChange={setCoverage}>
+          <option value="all">Any</option>
+          <option value="high">80% or more</option>
+          <option value="low">Under 80%</option>
+        </Filter>
+        <Filter label="Category" value={category} onChange={setCategory}>
+          <option value="all">All</option>
           {categories.map((c) => <option key={c}>{c}</option>)}
-        </select>
-        <select aria-label="Sort" className={select} value={sort} onChange={(e) => setSort(e.target.value)}>
-          <option value="name">Sort: name</option>
-          <option value="verified">Sort: recently verified</option>
-          <option value="effort">Sort: setup effort</option>
-        </select>
+        </Filter>
+        <Filter label="Sort" value={sort} onChange={setSort}>
+          <option value="name">Name</option>
+          <option value="verified">Recently verified</option>
+          <option value="effort">Setup effort</option>
+        </Filter>
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((a) => <AppCard key={a.appSlug} app={a} />)}
+      <div className="mt-10">
+        {shown.length > 0 ? (
+          <AppTable apps={shown} />
+        ) : (
+          <p className="border-t border-rule py-10 text-sm text-muted-foreground">
+            No guides match these filters. <Link href="/" className="link text-foreground">Research a new app</Link>
+          </p>
+        )}
       </div>
-      {shown.length === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-          No guides match these filters. <Link href="/" className="text-primary hover:underline">Research a new app →</Link>
-        </div>
-      )}
     </div>
   );
 }

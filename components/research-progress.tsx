@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowRight, Ban, CheckCircle2, Circle, ExternalLink, Info, Loader2, RotateCcw, XCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/notice";
+import { Tag, type Tone } from "@/components/tag";
 import { cn } from "@/lib/utils";
 
 type Stage = { key: string; label: string };
@@ -40,24 +40,10 @@ function stageStatus(run: RunView, idx: number, events: Ev[]): "completed" | "in
   return "in_progress";
 }
 
-const ICON = {
-  completed: <CheckCircle2 className="size-4 text-emerald-600" />,
-  in_progress: <Loader2 className="size-4 animate-spin text-primary" />,
-  failed: <XCircle className="size-4 text-red-600" />,
-  blocked: <Ban className="size-4 text-amber-600" />,
-  pending: <Circle className="size-4 text-zinc-300" />,
-  skipped: <Circle className="size-4 text-zinc-200" />,
-};
+const STAGE_TONE: Record<string, Tone> = { completed: "ok", in_progress: "ink", failed: "bad", blocked: "warn", pending: "muted", skipped: "muted" };
 const LABEL = { completed: "Completed", in_progress: "In progress", failed: "Failed", blocked: "Needs input", pending: "Pending", skipped: "Skipped" };
 
-const EV_STYLE: Record<string, string> = {
-  completed: "text-emerald-700",
-  started: "text-primary",
-  blocked: "text-amber-700",
-  failed: "text-red-700",
-  warning: "text-amber-700",
-  info: "text-muted-foreground",
-};
+const EV_TONE: Record<string, Tone> = { completed: "ok", started: "ink", blocked: "warn", failed: "bad", warning: "warn", info: "muted" };
 
 export function ResearchProgress({ runId }: { runId: string }) {
   const router = useRouter();
@@ -137,101 +123,105 @@ export function ResearchProgress({ runId }: { runId: string }) {
     else setNetError(data.error);
   }
 
-  if (!run) return <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" /> Loading research run…</div>;
+  if (!run) return <p className="text-sm text-muted-foreground">Loading research run…</p>;
   const done = ["completed", "partial", "unsupported"].includes(run.status);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-1">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">Live research</p>
-        <h1 className="text-2xl font-semibold tracking-tight">Researching “{run.query}”</h1>
-        <p className="text-sm text-muted-foreground">
-          {run.input.distributionType} distribution · {run.input.useCase}
-          {run.input.isDefaultContext && " (default context)"} · {run.sourcesRetrieved} documents retrieved
-          {ACTIVE.has(run.status) && ` · ${Math.floor(elapsed / 60)}m ${elapsed % 60}s on this page`}
-        </p>
+    <div>
+      <p className="eyebrow">Live research</p>
+      <h1 className="mt-3 text-4xl sm:text-5xl">{run.query}</h1>
+      <p className="tnum mt-3 font-mono text-[11px] text-muted-foreground">
+        {run.input.distributionType} · {run.input.useCase}
+        {run.input.isDefaultContext && " (default context)"} · {run.sourcesRetrieved} documents retrieved
+        {ACTIVE.has(run.status) && ` · ${Math.floor(elapsed / 60)}m ${elapsed % 60}s on this page`}
+      </p>
+
+      <div className="mt-8 space-y-4">
+        {done && run.guideSlug && (
+          <Notice tone="ink" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-medium">{run.status === "unsupported" ? "Research complete: OAuth not supported" : run.status === "partial" ? "Partial guide published; some dimensions unknown" : "Guide ready"}</p>
+              <p className="text-xs text-muted-foreground">Published at a permanent, shareable link.</p>
+            </div>
+            <Link href={`/guides/${run.guideSlug}`} className="bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-accent">
+              Open guide
+            </Link>
+          </Notice>
+        )}
+        {run.status === "failed" && (
+          <Notice tone="bad" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-medium">Research stopped</p>
+              <p className="text-xs">{run.error}</p>
+            </div>
+            <button onClick={retry} className="border border-current px-3 py-1.5 text-sm">Retry from this stage</button>
+          </Notice>
+        )}
+        {run.status === "needs_input" && (
+          <Notice>
+            <p className="font-medium">Several applications match “{run.query}”. Which did you mean?</p>
+            <ul className="mt-3 border-t">
+              {run.candidates.map((c) => (
+                <li key={c.website} className="border-b">
+                  <button onClick={() => choose(c)} className="group block w-full py-3 text-left">
+                    <span className="font-medium group-hover:text-accent">{c.name}</span> <span className="font-mono text-xs text-muted-foreground">{c.website}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{c.description}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Notice>
+        )}
+        {netError && <p className="text-sm text-bad">Connection issue: {netError} (retrying…)</p>}
       </div>
 
-      {done && run.guideSlug && (
-        <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm text-emerald-900">
-            <p className="font-medium">{run.status === "unsupported" ? "Research complete — OAuth not supported" : run.status === "partial" ? "Partial guide published (some dimensions unknown)" : "Guide ready"}</p>
-            <p className="text-xs">Persisted at a permanent, shareable URL.</p>
-          </div>
-          <Link href={`/guides/${run.guideSlug}`} className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">
-            Open guide <ArrowRight className="size-4" />
-          </Link>
-        </div>
-      )}
-      {run.status === "failed" && (
-        <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm text-red-900">
-            <p className="font-medium">Research stopped</p>
-            <p className="text-xs">{run.error}</p>
-          </div>
-          <Button variant="outline" onClick={retry}><RotateCcw /> Retry from this stage</Button>
-        </div>
-      )}
-      {run.status === "needs_input" && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
-          <p className="font-medium text-amber-900">Several applications match “{run.query}”. Which one did you mean?</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {run.candidates.map((c) => (
-              <button key={c.website} onClick={() => choose(c)} className="rounded-lg border bg-card p-3 text-left hover:border-primary/50">
-                <p className="font-medium">{c.name}</p>
-                <p className="text-xs text-muted-foreground">{c.website}</p>
-                <p className="mt-1 text-xs">{c.description}</p>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      {netError && <p className="text-sm text-red-700">Connection issue: {netError} (retrying…)</p>}
-
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <ol className="space-y-1 rounded-xl border bg-card p-3">
-          {run.stages.map((s, i) => {
-            const st = stageStatus(run, i, events);
-            return (
-              <li key={s.key} className={cn("flex items-center gap-2 rounded-md px-2 py-2 text-sm", st === "in_progress" && "bg-primary/5")}>
-                {ICON[st]}
-                <span className={cn("flex-1", st === "pending" || st === "skipped" ? "text-muted-foreground" : "")}>{s.label}</span>
-                <span className="text-[11px] text-muted-foreground">{LABEL[st]}</span>
-              </li>
-            );
-          })}
-        </ol>
-
-        <div className="rounded-xl border bg-card">
-          <div className="border-b px-4 py-2.5 text-sm font-medium">Agent activity <span className="text-xs font-normal text-muted-foreground">— every entry is a real, persisted event</span></div>
-          <ol className="max-h-[560px] divide-y overflow-y-auto">
-            {events.length === 0 && <li className="p-4 text-sm text-muted-foreground">Waiting for the first stage to start…</li>}
-            {events.map((e) => (
-              <li key={e.id} className="px-4 py-2.5 text-sm">
-                <div className="flex items-start gap-2">
-                  {e.status === "failed" ? <XCircle className="mt-0.5 size-3.5 shrink-0 text-red-600" /> : e.status === "blocked" || e.status === "warning" ? <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-amber-600" /> : e.status === "info" ? <Info className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" /> : e.status === "started" ? <Circle className="mt-0.5 size-3.5 shrink-0 text-primary" /> : <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span className={cn("font-medium", EV_STYLE[e.status])}>{e.action}</span>
-                      <span className="font-mono text-[10px] text-muted-foreground">{e.stage} · {new Date(e.created_at).toLocaleTimeString()}</span>
-                    </div>
-                    {e.source_url && /^https?:/.test(e.source_url) && (
-                      <a href={e.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] break-all text-primary hover:underline">
-                        {e.source_url} <ExternalLink className="size-2.5 shrink-0" />
-                      </a>
-                    )}
-                    {e.source_url && e.source_url.startsWith("/guides/") && <Link href={e.source_url} className="text-xs text-primary hover:underline">{e.source_url}</Link>}
-                    {e.observation && <p className="mt-0.5 whitespace-pre-line text-xs text-muted-foreground">{e.observation}</p>}
-                    {e.human_action && <p className="mt-0.5 text-xs text-amber-800">→ Human: {e.human_action}</p>}
+      <div className="mt-12 grid gap-12 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div>
+          <p className="eyebrow mb-3">Stages</p>
+          <ol className="border-t border-rule">
+            {run.stages.map((s, i) => {
+              const st = stageStatus(run, i, events);
+              return (
+                <li key={s.key} className="border-b py-2.5 text-sm">
+                  <div className="flex items-baseline gap-3">
+                    <span className="tnum font-mono text-[11px] text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+                    <span className={st === "pending" || st === "skipped" ? "text-muted-foreground" : ""}>{s.label}</span>
                   </div>
+                  <Tag tone={STAGE_TONE[st]} className={cn("ml-7 mt-1", st === "in_progress" && "animate-pulse")}>{LABEL[st]}</Tag>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        <div className="min-w-0">
+          <p className="eyebrow mb-3">Agent activity · every entry is a persisted event</p>
+          <ol className="max-h-[640px] overflow-y-auto border-t border-rule">
+            {events.length === 0 && <li className="py-4 text-sm text-muted-foreground">Waiting for the first stage to start…</li>}
+            {events.map((e) => (
+              <li key={e.id} className="grid gap-x-4 border-b py-3 text-sm sm:grid-cols-[6.5rem_minmax(0,1fr)]">
+                <Tag tone={EV_TONE[e.status] ?? "muted"} className="self-start pt-1">{e.status}</Tag>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-x-3">
+                    <span className="font-medium">{e.action}</span>
+                    <span className="font-mono text-[10.5px] text-muted-foreground">{e.stage} · {new Date(e.created_at).toLocaleTimeString()}</span>
+                  </div>
+                  {e.source_url && /^https?:/.test(e.source_url) && (
+                    <a href={e.source_url} target="_blank" rel="noopener noreferrer" className="link font-mono text-[11px] break-all text-muted-foreground">
+                      {e.source_url}
+                    </a>
+                  )}
+                  {e.source_url && e.source_url.startsWith("/guides/") && <Link href={e.source_url} className="link text-xs">{e.source_url}</Link>}
+                  {e.observation && <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-muted-foreground">{e.observation}</p>}
+                  {e.human_action && <p className="mt-1 text-xs text-warn">Human: {e.human_action}</p>}
                 </div>
               </li>
             ))}
           </ol>
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Each stage runs in its own server request and is saved before the next starts, so you can close this tab and come back — the run resumes from the last completed stage.
+      <p className="mt-8 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+        Each stage runs in its own server request and is saved before the next starts. You can close this tab and come back; the run resumes from the last completed stage.
       </p>
     </div>
   );
