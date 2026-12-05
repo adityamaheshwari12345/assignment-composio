@@ -1,4 +1,5 @@
-import { query } from "@/lib/db";
+import { query, withFallback } from "@/lib/db";
+import { bundledGetEvents, bundledGetRun, bundledRecentRuns } from "@/lib/db/bundled";
 import type { Usage } from "@/lib/ai/provider";
 import type { RunInput } from "@/lib/agents/prompts";
 import type { Discovery } from "@/lib/agents/discovery";
@@ -68,11 +69,17 @@ export async function createRun(input: RunInput, opts: { requesterHash: string |
 
 export async function getRun(id: string): Promise<RunRow | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const rows = await query<RunRow>(`select * from research_runs where id=$1`, [id]);
-  return rows[0] ?? null;
+  return withFallback(
+    async () => (await query<RunRow>(`select * from research_runs where id=$1`, [id]))[0] ?? null,
+    () => bundledGetRun(id),
+  );
 }
 
 export async function getEvents(runId: string, afterId = 0): Promise<EventRow[]> {
+  return withFallback(() => getEventsDb(runId, afterId), () => bundledGetEvents(runId, afterId));
+}
+
+async function getEventsDb(runId: string, afterId: number): Promise<EventRow[]> {
   return query<EventRow>(
     `select id::text, stage, action, status, source_url, observation, human_action, created_at
        from research_events where research_run_id=$1 and id > $2 order by id asc limit 500`,
@@ -123,6 +130,10 @@ export async function countRecentRuns(requesterHash: string) {
 }
 
 export async function recentRuns(limit = 8) {
+  return withFallback(() => recentRunsDb(limit), () => bundledRecentRuns(limit));
+}
+
+async function recentRunsDb(limit: number) {
   return query<{ id: string; query: string; status: string; started_at: string; slug: string | null }>(
     `select r.id, r.query, r.status, r.started_at, g.slug from research_runs r left join guides g on g.id=r.guide_id
       order by r.started_at desc limit $1`,

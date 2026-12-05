@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { DatabaseNotConfiguredError } from "@/lib/db";
+import { isDatabaseUnavailable } from "@/lib/db";
 import { LimitError } from "@/lib/security/limits";
 
 export function json(data: unknown, status = 200) {
@@ -18,7 +18,8 @@ export function requesterHash(req: Request) {
 
 export function handleError(e: unknown) {
   if (e instanceof LimitError) return json({ error: e.message }, e.status);
-  if (e instanceof DatabaseNotConfiguredError) return json({ error: "Database is not configured (DATABASE_URL)." }, 503);
+  if (isDatabaseUnavailable(e))
+    return json({ error: "Offline mode: the database is unavailable, so new research and refreshes are disabled. All published guides still work." }, 503);
   console.error(e);
   return json({ error: "Internal error" }, 500);
 }

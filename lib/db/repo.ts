@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { query, withTransaction } from "@/lib/db";
+import { query, withFallback, withTransaction } from "@/lib/db";
+import { bundledFindExistingGuide, bundledGetGuideBySlug, bundledListApps, bundledRecentGuides } from "@/lib/db/bundled";
 import { GuideSchema, type Guide } from "@/lib/schemas/guide";
 
 export type Distribution = Guide["context"]["distributionType"];
@@ -112,6 +113,10 @@ function safeDate(d: string) {
  * An app slug (e.g. `gmail`) resolves to the latest default-context guide for that app.
  */
 export async function getGuideBySlug(slug: string) {
+  return withFallback(() => getGuideBySlugDb(slug), () => bundledGetGuideBySlug(slug));
+}
+
+async function getGuideBySlugDb(slug: string) {
   const rows = await query<GuideRow>(
     `select g.id, g.slug, g.version, g.status, g.is_latest, g.context_key, g.guide_content_json, a.slug as app_slug, g.created_at
        from guides g join apps a on a.id=g.app_id
@@ -138,7 +143,7 @@ export async function getGuideBySlug(slug: string) {
   );
   const runId =
     (await query<{ id: string }>(`select id from research_runs where guide_id=$1 order by started_at desc limit 1`, [row.id]))[0]?.id ?? null;
-  return { guide, slug: row.slug, version: row.version, status: row.status, isLatest: row.is_latest, latestSlug: latest, appSlug: row.app_slug, versions, runId };
+  return { guide, slug: row.slug, version: row.version, status: row.status, isLatest: row.is_latest, latestSlug: latest, appSlug: row.app_slug, versions, runId: runId as string | null };
 }
 
 /**
@@ -147,6 +152,10 @@ export async function getGuideBySlug(slug: string) {
  * if they named none, any latest guide for that distribution model is acceptable.
  */
 export async function findExistingGuide(appSlug: string, distribution: Distribution, scopes: string[]) {
+  return withFallback(() => findExistingGuideDb(appSlug, distribution, scopes), () => bundledFindExistingGuide(appSlug, distribution, scopes));
+}
+
+async function findExistingGuideDb(appSlug: string, distribution: Distribution, scopes: string[]) {
   const key = contextKey(distribution, scopes);
   const rows = await query<{ slug: string }>(
     `select g.slug from guides g join apps a on a.id=g.app_id
@@ -159,6 +168,10 @@ export async function findExistingGuide(appSlug: string, distribution: Distribut
 
 /** One row per app: its most recently created latest guide (default context preferred). */
 export async function listApps(): Promise<AppListItem[]> {
+  return withFallback(listAppsDb, bundledListApps);
+}
+
+async function listAppsDb(): Promise<AppListItem[]> {
   const rows = await query<{
     app_slug: string; name: string; category: string; logo_url: string | null; website_url: string | null;
     managed_oauth_status: string; oauth_supported: string; slug: string; difficulty_label: string;
@@ -197,6 +210,10 @@ export async function listApps(): Promise<AppListItem[]> {
 }
 
 export async function recentGuides(limit = 6) {
+  return withFallback(() => recentGuidesDb(limit), () => bundledRecentGuides(limit));
+}
+
+async function recentGuidesDb(limit: number) {
   return query<{ slug: string; name: string; generated_by: string; created_at: string; difficulty_label: string }>(
     `select g.slug, a.name, g.generated_by, g.created_at, g.difficulty_label from guides g join apps a on a.id=g.app_id
       order by g.created_at desc limit $1`,

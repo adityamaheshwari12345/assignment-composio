@@ -11,7 +11,7 @@ import { EVIDENCE_META, formatDate } from "@/lib/format";
 import type { EvidenceStatus } from "@/lib/schemas/guide";
 
 async function HomeContent() {
-  const [{ apps, error }, recent] = await Promise.all([loadDirectory(), loadRecent()]);
+  const [{ apps, error, offline }, recent] = await Promise.all([loadDirectory(), loadRecent()]);
   const featured = [...apps].sort((a, b) => (a.generatedBy === b.generatedBy ? a.name.localeCompare(b.name) : a.generatedBy === "manual_research" ? -1 : 1)).slice(0, 4);
 
   return (
@@ -36,6 +36,11 @@ async function HomeContent() {
         </div>
       </section>
 
+      {offline && (
+        <p className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          Offline mode: showing the {apps.length} bundled guides. New research and refreshes need the database and are unavailable.
+        </p>
+      )}
       {error && <p className="mb-6 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
 
       <section className="pb-12">

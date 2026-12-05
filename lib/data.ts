@@ -1,15 +1,17 @@
 import { connection } from "next/server";
+import { dataSource } from "@/lib/db";
 import { listApps, recentGuides, type AppListItem } from "@/lib/db/repo";
 import { recentRuns } from "@/lib/db/runs";
 
 /** Server-side loaders used by pages. Always dynamic (request-time DB reads). */
-export async function loadDirectory(): Promise<{ apps: AppListItem[]; error: string | null }> {
+export async function loadDirectory(): Promise<{ apps: AppListItem[]; error: string | null; offline: boolean }> {
   await connection();
   try {
-    return { apps: await listApps(), error: null };
+    const [apps, source] = await Promise.all([listApps(), dataSource()]);
+    return { apps, error: null, offline: source === "bundled" };
   } catch (e) {
     console.error(e);
-    return { apps: [], error: "The guide database is unavailable right now." };
+    return { apps: [], error: "The guide database is unavailable right now.", offline: false };
   }
 }
 

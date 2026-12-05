@@ -88,6 +88,8 @@ npm run dev                         # http://localhost:3000
 ```
 Checks: `npm run lint && npm run typecheck && npm test && npm run build`
 
+**Offline mode (no database).** Running without `DATABASE_URL`, or with an unreachable database, still serves all 6 guides (7 versions, including Linear v1) and the full research logs of the AI-generated ones. They come from the same JSON files the seed loads (`data/seed-guides`, `data/generated-guides`), bundled into the server build. A banner says the app is offline. New research and refreshes need the database and return a clear 503. Try it with `npm run build && DATABASE_URL= npm start`.
+
 - `npm test` includes pipeline integration tests that need a local database: `createdb oauth_navigator_test`, or set `TEST_DATABASE_URL`.
 - End-to-end: `npm start` with `PORT=3100`, then `BASE=http://localhost:3100 npx tsx scripts/e2e.ts`.
 - Post-deployment smoke test (all guide URLs, version history, research logs, URL safety): `BASE=https://<app> npx tsx scripts/smoke.ts`.
@@ -99,7 +101,7 @@ Checks: `npm run lint && npm run typecheck && npm test && npm run build`
 ## Environment variables
 | Variable | Required | Purpose |
 |---|---|---|
-| `DATABASE_URL` | yes | Postgres connection string. On Vercel + Supabase use the transaction pooler URL (port 6543). |
+| `DATABASE_URL` | for research | Postgres connection string. Without it the app runs in read-only offline mode with the bundled guides. On Vercel + Supabase use the transaction pooler URL (port 6543). |
 | `DATABASE_SSL` | Supabase: `true` | Enables TLS for the DB connection. |
 | `ANTHROPIC_API_KEY` | for live research | Server-side only. Web search must be enabled for the org in the Claude Console. Without it, seeded guides work and new research shows a clear error. |
 | `RESEARCH_MODEL` | no | Default `claude-opus-5-5`. |
@@ -165,7 +167,7 @@ See [`docs/validation-report.md`](docs/validation-report.md), [`docs/evidence-au
   - An SSRF bypass via hex IPv4-mapped IPv6 addresses.
   - A DNS-rebinding window.
   - Unlimited paid retries and refreshes.
-- Lint: 0 problems. Typecheck: 0 errors. Unit + integration tests: 56/56. Production build: OK. End-to-end browser checks: all pass.
+- Lint: 0 problems. Typecheck: 0 errors. Unit + integration tests: 61/61. Production build: OK. End-to-end browser checks: all pass.
 
 ## What was learned
 - **GitHub isn't "easy" for multi-tenant agents.** It scored Moderate (33). There's no provider review, but customer org owners must approve OAuth apps or install GitHub Apps.

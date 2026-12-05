@@ -20,6 +20,7 @@ export function getPool(): Pool {
       ssl: ssl ? { rejectUnauthorized: false } : undefined,
       max: 5,
       idleTimeoutMillis: 10_000,
+      connectionTimeoutMillis: 5_000, // fail fast so offline mode kicks in instead of hanging
     });
   }
   return globalThis.__oauthNavPool;
@@ -53,4 +54,35 @@ export async function withTransaction<T>(fn: (c: PoolClient) => Promise<T>): Pro
   } finally {
     client.release();
   }
+}
+
+const UNAVAILABLE_CODES = new Set(["ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT", "EAI_AGAIN", "ECONNRESET", "EHOSTUNREACH", "ENETUNREACH", "3D000", "28P01", "28000", "57P01", "57P03", "53300"]);
+
+/** True when the error means "no usable database" (not configured, unreachable, auth/db missing) rather than a query bug. */
+export function isDatabaseUnavailable(e: unknown): boolean {
+  if (e instanceof DatabaseNotConfiguredError) return true;
+  const err = e as { code?: string; message?: string; errors?: unknown[] };
+  if (err?.code && UNAVAILABLE_CODES.has(err.code)) return true;
+  if (Array.isArray(err?.errors) && err.errors.some(isDatabaseUnavailable)) return true; // AggregateError (IPv4 + IPv6)
+  return /Connection terminated|timeout expired|connect ECONNREFUSED/i.test(err?.message ?? "");
+}
+
+/** Read from the database; if it is unavailable, serve the bundled read-only guides instead. */
+export async function withFallback<T>(fromDb: () => Promise<T>, fromBundle: () => T): Promise<T> {
+  try {
+    return await fromDb();
+  } catch (e) {
+    if (!isDatabaseUnavailable(e)) throw e;
+    if (!warned) {
+      warned = true;
+      console.warn(`[offline mode] database unavailable (${(e as Error).message}); serving bundled guides`);
+    }
+    return fromBundle();
+  }
+}
+let warned = false;
+
+/** Whether reads are currently served from the database or the bundled guides. */
+export async function dataSource(): Promise<"database" | "bundled"> {
+  return withFallback(async () => (await query("select 1"), "database" as const), () => "bundled" as const);
 }

@@ -77,7 +77,7 @@ No OAuth app was registered and no provider approval was requested or obtained. 
 | API key never reaches the client | Production build `.next/static` scanned for the key value, plus 6 page and API responses | Pass: 0 hits |
 | Secrets in Git history | `git log -p --all` scanned for key, token and connection-string patterns | Pass: none; only `.env.example` was ever committed |
 
-Commands: `npm run lint` (0 problems) · `npm run typecheck` (0 errors) · `npm test` (56/56 passed) · `npm run build` (success) · `npx tsx scripts/e2e.ts` (all passed) · horizontal-overflow scan of 10 pages at 1360 px and 390 px (0 overflow).
+Commands: `npm run lint` (0 problems) · `npm run typecheck` (0 errors) · `npm test` (61/61 passed) · `npm run build` (success) · `npx tsx scripts/e2e.ts` (all passed) · horizontal-overflow scan of 10 pages at 1360 px and 390 px (0 overflow).
 
 ## Live research runs (real Anthropic API, `claude-opus-5-5` with server-side web search/fetch)
 
